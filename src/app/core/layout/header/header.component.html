@@ -1,0 +1,28 @@
+<header class="topbar">
+  <button
+    type="button"
+    class="menu-button"
+    (click)="layout.toggleMenu()"
+    [attr.aria-expanded]="layout.menuOpen()"
+    aria-controls="app-sidebar"
+  >
+    <svg lucideIcon="menu"></svg>
+    <span class="visually-hidden">{{ layout.menuOpen() ? 'Close menu' : 'Open menu' }}</span>
+  </button>
+
+  <h1>{{ layout.title() }}</h1>
+
+  <div class="topbar__actions">
+    <button type="button" class="icon-button" aria-label="Notifications">
+      <svg lucideIcon="bell"></svg>
+    </button>
+
+    <div class="user-chip">
+      <span class="user-chip__mark" aria-hidden="true">Rx</span>
+      <span class="user-chip__text">
+        <strong>Pharmacist</strong>
+        <small>Counter</small>
+      </span>
+    </div>
+  </div>
+</header>

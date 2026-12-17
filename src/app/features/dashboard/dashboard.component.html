@@ -1,0 +1,177 @@
+@if (overview(); as overview) {
+  <div class="stat-grid">
+    @for (stat of overview.stats; track stat.id) {
+      <app-stat-card
+        [label]="stat.label"
+        [value]="stat.value"
+        [hint]="stat.hint"
+        [icon]="stat.icon"
+        [tone]="stat.tone"
+      />
+    }
+  </div>
+
+  <div class="panel-grid panel-grid--chart">
+    <app-section-card title="Sales analytics" subtitle="Counter sales for the last 7 days">
+      <div class="chart" role="img" aria-label="Sales over the last 7 days">
+        @for (point of overview.salesTrend; track point.label) {
+          <div class="chart__col">
+            <div class="chart__plot">
+              <span class="chart__bar" [style.--bar]="barPercent(point.amount) + '%'"></span>
+            </div>
+            <span class="chart__label">{{ point.label }}</span>
+          </div>
+        }
+      </div>
+    </app-section-card>
+
+    <app-section-card title="Expiring soon" subtitle="Batches inside the next 90 days">
+      @if (overview.expiring.length === 0) {
+        <p class="empty">No expiring medicines in this sample.</p>
+      } @else {
+        <ul class="item-list">
+          @for (item of overview.expiring; track item.id) {
+            <li>
+              <div>
+                <strong>{{ item.medicine }}</strong>
+                <span>{{ item.strength }} · {{ item.batch }}</span>
+              </div>
+              <div class="item-list__meta">
+                <app-status-badge [label]="item.daysLeft + ' days'" [tone]="item.tone" />
+                <span>{{ item.expiresOn }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </app-section-card>
+  </div>
+
+  <div class="panel-grid">
+    <app-section-card title="Recent sales" subtitle="Latest counter invoices">
+      <div class="toolbar">
+        <label class="field">
+          <span class="visually-hidden">Search sales</span>
+          <svg lucideIcon="search"></svg>
+          <input
+            type="search"
+            placeholder="Search invoice or customer"
+            [value]="query()"
+            (input)="setQuery($any($event.target).value)"
+          />
+        </label>
+        <label class="field field--select">
+          <span class="visually-hidden">Filter by status</span>
+          <select [value]="status()" (change)="setStatus($any($event.target).value)">
+            <option value="all">All statuses</option>
+            <option value="Paid">Paid</option>
+            <option value="Credit">Credit</option>
+          </select>
+        </label>
+      </div>
+
+      @if (pagedSales().length === 0) {
+        <p class="empty">No sales match this search.</p>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Invoice</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Items</th>
+                <th scope="col">Total</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (sale of pagedSales(); track trackSale($index, sale)) {
+                <tr>
+                  <th scope="row">{{ sale.invoiceNo }}</th>
+                  <td>{{ sale.customer }}</td>
+                  <td>{{ sale.itemCount }}</td>
+                  <td>{{ sale.total }}</td>
+                  <td>
+                    <app-status-badge [label]="sale.status" [tone]="sale.tone" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <div class="pager">
+        <span>{{ pageLabel() }}</span>
+        <div class="pager__actions">
+          <button type="button" (click)="previousPage()" [disabled]="currentPage() <= 1">
+            <svg lucideIcon="chevron-left"></svg>
+            <span>Previous</span>
+          </button>
+          <button type="button" (click)="nextPage()" [disabled]="currentPage() >= pageCount()">
+            <span>Next</span>
+            <svg lucideIcon="chevron-right"></svg>
+          </button>
+        </div>
+      </div>
+    </app-section-card>
+  </div>
+
+  <div class="panel-grid panel-grid--split">
+    <app-section-card title="Recent purchases" subtitle="Supplier bills recorded today">
+      @if (overview.purchases.length === 0) {
+        <p class="empty">No purchases in this sample.</p>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Order</th>
+                <th scope="col">Supplier</th>
+                <th scope="col">Items</th>
+                <th scope="col">Total</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (purchase of overview.purchases; track purchase.id) {
+                <tr>
+                  <th scope="row">{{ purchase.orderNo }}</th>
+                  <td>{{ purchase.supplier }}</td>
+                  <td>{{ purchase.itemCount }}</td>
+                  <td>{{ purchase.total }}</td>
+                  <td>
+                    <app-status-badge [label]="purchase.status" [tone]="purchase.tone" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </app-section-card>
+
+    <app-section-card title="Low stock medicines" subtitle="Shelves below the reorder level">
+      @if (overview.lowStock.length === 0) {
+        <p class="empty">No low-stock items in this sample.</p>
+      } @else {
+        <ul class="item-list">
+          @for (item of overview.lowStock; track item.id) {
+            <li>
+              <div>
+                <strong>{{ item.medicine }}</strong>
+                <span>{{ item.strength }}</span>
+              </div>
+              <div class="item-list__meta">
+                <app-status-badge label="Low" tone="warning" />
+                <span>{{ item.onHand }} left · reorder at {{ item.reorderAt }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </app-section-card>
+  </div>
+} @else {
+  <p class="empty">Loading sample data…</p>
+}

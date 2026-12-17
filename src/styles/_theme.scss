@@ -1,0 +1,56 @@
+// Brand and UI colors. Components use the custom properties below.
+$color-primary: #0d9488;
+$color-primary-dark: #134e4a;
+$color-accent: #d4a017;
+$color-secondary: #78350f;
+$color-background: #f8faf9;
+$color-surface: #ffffff;
+$color-text: #1f2937;
+$color-muted: #64748b;
+$color-border: #e2e8f0;
+$sidebar-background: #134e4a;
+$sidebar-active: #0d9488;
+$color-success: #15803d;
+$color-warning: #b45309;
+$color-danger: #dc2626;
+
+$primary: $color-primary;
+$success: $color-success;
+$warning: $color-warning;
+$danger: $color-danger;
+$body-bg: $color-background;
+$body-color: $color-text;
+$headings-color: $color-text;
+$border-color: $color-border;
+$link-color: $color-primary;
+$link-hover-color: $color-primary-dark;
+$font-family-sans-serif:
+  'Segoe UI',
+  system-ui,
+  -apple-system,
+  'Helvetica Neue',
+  Arial,
+  sans-serif;
+$headings-font-weight: 600;
+$border-radius: 0.75rem;
+$border-radius-lg: 1rem;
+
+:root {
+  --color-primary: #{$color-primary};
+  --color-primary-dark: #{$color-primary-dark};
+  --color-accent: #{$color-accent};
+  --color-secondary: #{$color-secondary};
+
+  --color-background: #{$color-background};
+  --color-surface: #{$color-surface};
+  --color-text: #{$color-text};
+  --color-muted: #{$color-muted};
+  --color-border: #{$color-border};
+
+  --sidebar-background: #{$sidebar-background};
+  --sidebar-active: #{$sidebar-active};
+
+  --color-success: #{$color-success};
+  --color-warning: #{$color-warning};
+  --color-danger: #{$color-danger};
+}

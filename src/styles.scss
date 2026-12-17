@@ -1,0 +1,46 @@
+// Bootstrap still expects variable overrides through @import.
+@import 'bootstrap/scss/functions';
+@import 'styles/theme';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/tables';
+@import 'bootstrap/scss/helpers/visually-hidden';
+
+:root {
+  --font-sans: #{$font-family-sans-serif};
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --radius: 0.875rem;
+  --sidebar-width: 15.5rem;
+  --sidebar-collapsed-width: 4.75rem;
+  --header-height: 4rem;
+  --shadow:
+    0 1px 2px color-mix(in srgb, var(--color-text) 6%, transparent),
+    0 10px 24px color-mix(in srgb, var(--color-text) 4%, transparent);
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

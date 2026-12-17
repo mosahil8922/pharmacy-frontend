@@ -1,0 +1,53 @@
+<div class="sidebar-head">
+  <a class="brand" routerLink="/dashboard" (click)="closeAfterClick()">
+    <img class="brand__full" src="logo.png" alt="Pharmacy Management" />
+    <img class="brand__mark" src="pm-mark.png" alt="" />
+  </a>
+
+  <button
+    type="button"
+    class="collapse-toggle"
+    (click)="layout.toggleCollapsed()"
+    [attr.aria-expanded]="!layout.collapsed()"
+    [attr.aria-label]="layout.collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+  >
+    <svg [lucideIcon]="layout.collapsed() ? 'chevron-right' : 'chevron-left'"></svg>
+  </button>
+
+  <button type="button" class="sidebar-close" (click)="layout.closeMenu()" aria-label="Close menu">
+    <svg lucideIcon="x"></svg>
+  </button>
+</div>
+
+<nav aria-label="Primary">
+  @for (item of items; track item.path) {
+    <a
+      [routerLink]="['/', item.path]"
+      routerLinkActive="is-active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      [attr.title]="layout.collapsed() ? item.label : null"
+      (click)="closeAfterClick()"
+    >
+      <svg [lucideIcon]="item.icon"></svg>
+      <span class="nav-label">{{ item.label }}</span>
+    </a>
+  }
+</nav>
+
+<div class="sidebar-foot">
+  <div class="upgrade" title="Upgrade Pro">
+    <span class="upgrade__mark" aria-hidden="true">
+      <svg lucideIcon="sparkles"></svg>
+    </span>
+    <div class="upgrade__copy">
+      <strong>Upgrade Pro</strong>
+      <p>Alerts, reports, and extra counters.</p>
+    </div>
+  </div>
+
+  <button type="button" class="logout" title="Log out" aria-label="Log out">
+    <svg lucideIcon="log-out"></svg>
+    <span class="logout__label">Log out</span>
+  </button>
+</div>
