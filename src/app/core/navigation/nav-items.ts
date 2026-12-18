@@ -11,7 +11,16 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: 'Inventory',
     path: 'inventory',
     icon: 'package',
-    summary: 'Medicines, batches, and stock levels will be managed here.',
+    summary: 'Medicines, batches, stock levels, and expiry.',
+    children: [
+      { label: 'Inventory Overview', path: '' },
+      { label: 'Stock List', path: 'stock' },
+      { label: 'Batch Management', path: 'batches' },
+      { label: 'Low Stock', path: 'low-stock' },
+      { label: 'Expiry Management', path: 'expiry' },
+      { label: 'Stock Adjustments', path: 'adjustments' },
+      { label: 'Stock Movements', path: 'movements' },
+    ],
   },
   {
     label: 'Sales',

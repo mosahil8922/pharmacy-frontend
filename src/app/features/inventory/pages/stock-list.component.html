@@ -1,0 +1,231 @@
+<app-section-card title="Medicines" [subtitle]="pager().label">
+  <div class="toolbar">
+    <label class="field">
+      <span class="visually-hidden">Search medicines</span>
+      <svg lucideIcon="search"></svg>
+      <input
+        type="search"
+        placeholder="Search medicines"
+        [value]="query()"
+        (input)="setQuery(formValue($event))"
+      />
+    </label>
+    <label class="field field--select">
+      <span class="visually-hidden">Filter by category</span>
+      <select [value]="category()" (change)="setCategory(formValue($event))">
+        <option value="all">All categories</option>
+        @for (item of inventory.categories(); track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+    </label>
+    <label class="field field--select">
+      <span class="visually-hidden">Filter by company</span>
+      <select [value]="company()" (change)="setCompany(formValue($event))">
+        <option value="all">All companies</option>
+        @for (item of inventory.companies(); track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+    </label>
+    <label class="field field--select">
+      <span class="visually-hidden">Filter by stock status</span>
+      <select [value]="status()" (change)="setStatus(formValue($event))">
+        <option value="all">All statuses</option>
+        @for (item of statuses; track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (pager().rows.length === 0) {
+    <p class="empty">No medicines match these filters.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table data-table--wide">
+        <thead>
+          <tr>
+            <th scope="col" [attr.aria-sort]="ariaSort('name')">
+              <button type="button" class="sort" (click)="sortBy('name')">
+                Medicine Name
+                @if (sortKey() === 'name') {
+                  <svg [lucideIcon]="sortDir() === 'asc' ? 'chevron-up' : 'chevron-down'"></svg>
+                }
+              </button>
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort('category')">
+              <button type="button" class="sort" (click)="sortBy('category')">
+                Medicine Category
+                @if (sortKey() === 'category') {
+                  <svg [lucideIcon]="sortDir() === 'asc' ? 'chevron-up' : 'chevron-down'"></svg>
+                }
+              </button>
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort('company')">
+              <button type="button" class="sort" (click)="sortBy('company')">
+                Company
+                @if (sortKey() === 'company') {
+                  <svg [lucideIcon]="sortDir() === 'asc' ? 'chevron-up' : 'chevron-down'"></svg>
+                }
+              </button>
+            </th>
+            <th scope="col" class="num" [attr.aria-sort]="ariaSort('available')">
+              <button type="button" class="sort" (click)="sortBy('available')">
+                Total Available Stock
+                @if (sortKey() === 'available') {
+                  <svg [lucideIcon]="sortDir() === 'asc' ? 'chevron-up' : 'chevron-down'"></svg>
+                }
+              </button>
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort('unit')">
+              <button type="button" class="sort" (click)="sortBy('unit')">
+                Unit
+                @if (sortKey() === 'unit') {
+                  <svg [lucideIcon]="sortDir() === 'asc' ? 'chevron-up' : 'chevron-down'"></svg>
+                }
+              </button>
+            </th>
+            <th scope="col" class="num" [attr.aria-sort]="ariaSort('minimum')">
+              <button type="button" class="sort" (click)="sortBy('minimum')">
+                Minimum Stock Level
+                @if (sortKey() === 'minimum') {
+                  <svg [lucideIcon]="sortDir() === 'asc' ? 'chevron-up' : 'chevron-down'"></svg>
+                }
+              </button>
+            </th>
+            <th scope="col" class="num" [attr.aria-sort]="ariaSort('batches')">
+              <button type="button" class="sort" (click)="sortBy('batches')">
+                Number of Batches
+                @if (sortKey() === 'batches') {
+                  <svg [lucideIcon]="sortDir() === 'asc' ? 'chevron-up' : 'chevron-down'"></svg>
+                }
+              </button>
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort('status')">
+              <button type="button" class="sort" (click)="sortBy('status')">
+                Stock Status
+                @if (sortKey() === 'status') {
+                  <svg [lucideIcon]="sortDir() === 'asc' ? 'chevron-up' : 'chevron-down'"></svg>
+                }
+              </button>
+            </th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of pager().rows; track item.id) {
+            <tr>
+              <th scope="row">{{ item.name }}</th>
+              <td>{{ item.category }}</td>
+              <td>{{ item.company }}</td>
+              <td class="num">{{ formatCount(item.available) }}</td>
+              <td>{{ item.unit }}</td>
+              <td class="num">{{ formatCount(item.minimumStock) }}</td>
+              <td class="num">{{ formatCount(item.batchCount) }}</td>
+              <td>
+                <app-status-badge [label]="item.status" [tone]="item.tone" />
+              </td>
+              <td>
+                <button type="button" class="text-action" (click)="openDetails(item.id)">
+                  View
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="pager">
+    <span>{{ pager().label }}</span>
+    <div class="pager__actions">
+      <button type="button" (click)="previousPage()" [disabled]="pager().current <= 1">
+        <svg lucideIcon="chevron-left"></svg>
+        <span>Previous</span>
+      </button>
+      <button type="button" (click)="nextPage()" [disabled]="pager().current >= pager().pageCount">
+        <span>Next</span>
+        <svg lucideIcon="chevron-right"></svg>
+      </button>
+    </div>
+  </div>
+</app-section-card>
+
+@if (openMedicine(); as medicine) {
+  <app-inventory-dialog
+    [open]="true"
+    [wide]="true"
+    [title]="medicine.name"
+    (closed)="closeDetails()"
+  >
+    <dl class="facts">
+      <div>
+        <dt>Category</dt>
+        <dd>{{ medicine.category }}</dd>
+      </div>
+      <div>
+        <dt>Company</dt>
+        <dd>{{ medicine.company }}</dd>
+      </div>
+      <div>
+        <dt>Available stock</dt>
+        <dd>{{ formatCount(medicine.available) }} {{ medicine.unit }}</dd>
+      </div>
+      <div>
+        <dt>Minimum</dt>
+        <dd>{{ formatCount(medicine.minimumStock) }} {{ medicine.unit }}</dd>
+      </div>
+      <div>
+        <dt>Stock value</dt>
+        <dd>{{ formatInr(medicine.value) }}</dd>
+      </div>
+      <div>
+        <dt>Updated</dt>
+        <dd>{{ formatDate(medicine.updatedAt) }}</dd>
+      </div>
+    </dl>
+    <p class="section-link">
+      <app-status-badge [label]="medicine.status" [tone]="medicine.tone" />
+      <span class="muted"
+        >Expired batches stay on the register and are excluded from available stock.</span
+      >
+    </p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Batch</th>
+            <th scope="col">Expiry</th>
+            <th scope="col" class="num">Quantity</th>
+            <th scope="col">Status</th>
+            <th scope="col">Supplier</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (batch of openBatches(); track batch.id) {
+            <tr>
+              <th scope="row">{{ batch.batchNumber }}</th>
+              <td>{{ formatDate(batch.expiryDate) }}</td>
+              <td class="num">{{ formatCount(batch.quantity) }}</td>
+              <td>
+                <app-status-badge [label]="batch.status" [tone]="batch.tone" />
+              </td>
+              <td>{{ batch.supplier }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="modal__actions">
+      <a
+        class="btn btn-secondary"
+        routerLink="/inventory/batches"
+        [queryParams]="{ medicine: medicine.id }"
+      >
+        View batches
+      </a>
+    </div>
+  </app-inventory-dialog>
+}

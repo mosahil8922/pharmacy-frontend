@@ -1,0 +1,204 @@
+@if (feedback(); as note) {
+  <div
+    class="banner"
+    [class.banner--error]="note.kind === 'error'"
+    [attr.role]="note.kind === 'error' ? 'alert' : 'status'"
+  >
+    <p>{{ note.message }}</p>
+    <button type="button" (click)="dismissFeedback()">Dismiss</button>
+  </div>
+}
+
+<app-section-card title="New adjustment" subtitle="Damaged, expired, lost, and counted stock">
+  <form class="form-grid" (submit)="requestSave($event)" novalidate>
+    <label class="control" [class.is-invalid]="errors().medicineId">
+      <span>Medicine</span>
+      <select [value]="medicineId()" (change)="setMedicine(formValue($event))">
+        <option value="">Select a medicine</option>
+        @for (item of medicineOptions(); track item.id) {
+          <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+      @if (errors().medicineId) {
+        <p class="field-error">{{ errors().medicineId }}</p>
+      }
+    </label>
+
+    <label class="control" [class.is-invalid]="errors().batchId">
+      <span>Batch</span>
+      <select [value]="batchId()" (change)="setBatch(formValue($event))" [disabled]="!medicineId()">
+        <option value="">Select a batch</option>
+        @for (batch of batchOptions(); track batch.id) {
+          <option [value]="batch.id">
+            {{ batch.batchNumber }} · {{ formatCount(batch.quantity) }} {{ batch.unit }} ·
+            {{ batch.status }}
+          </option>
+        }
+      </select>
+      @if (errors().batchId) {
+        <p class="field-error">{{ errors().batchId }}</p>
+      }
+    </label>
+
+    <div class="control">
+      <span>Current stock</span>
+      <strong>
+        @if (selectedBatch(); as batch) {
+          {{ formatCount(batch.quantity) }} {{ batch.unit }}
+        } @else {
+          —
+        }
+      </strong>
+    </div>
+
+    <label class="control" [class.is-invalid]="errors().quantity">
+      <span>Adjustment quantity</span>
+      <input
+        type="text"
+        inputmode="numeric"
+        [value]="quantityText()"
+        (input)="setQuantity(formValue($event))"
+        placeholder="Enter quantity"
+      />
+      @if (errors().quantity) {
+        <p class="field-error">{{ errors().quantity }}</p>
+      }
+    </label>
+
+    <label class="control" [class.is-invalid]="errors().reason">
+      <span>Reason</span>
+      <select [value]="reason()" (change)="setReason(formValue($event))">
+        <option value="">Select a reason</option>
+        @for (item of reasons; track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+      @if (errors().reason) {
+        <p class="field-error">{{ errors().reason }}</p>
+      }
+    </label>
+
+    @if (allowsIncrease()) {
+      <fieldset class="choice">
+        <legend>Direction</legend>
+        <label>
+          <input
+            type="radio"
+            name="direction"
+            value="remove"
+            [checked]="direction() === 'remove'"
+            (change)="setDirection(formValue($event))"
+          />
+          Remove
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="direction"
+            value="add"
+            [checked]="direction() === 'add'"
+            (change)="setDirection(formValue($event))"
+          />
+          Add
+        </label>
+      </fieldset>
+    } @else if (removalOnly()) {
+      <p class="muted">Damaged, expired, and lost stock is removed from the batch.</p>
+    }
+
+    <label class="control span-2" [class.is-invalid]="errors().notes">
+      <span>Notes</span>
+      <textarea
+        rows="3"
+        [value]="notes()"
+        (input)="setNotes(formValue($event))"
+        placeholder="Optional, unless the reason is Other"
+      ></textarea>
+      @if (errors().notes) {
+        <p class="field-error">{{ errors().notes }}</p>
+      }
+    </label>
+
+    <div class="preview span-2">
+      <span>Resulting stock</span>
+      <strong>{{ previewLabel() }}</strong>
+    </div>
+
+    <div class="form-actions span-2">
+      <button type="submit" class="btn btn-primary">Save adjustment</button>
+    </div>
+  </form>
+</app-section-card>
+
+<app-section-card title="Recent adjustments" subtitle="Saved on this register">
+  @if (inventory.adjustmentViews().length === 0) {
+    <p class="empty">No adjustments yet.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table data-table--wide">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Reference</th>
+            <th scope="col">Medicine</th>
+            <th scope="col">Batch</th>
+            <th scope="col">Reason</th>
+            <th scope="col" class="num">Quantity</th>
+            <th scope="col">Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of inventory.adjustmentViews(); track row.id) {
+            <tr>
+              <td>{{ formatDate(row.date) }}</td>
+              <th scope="row">{{ row.referenceNumber }}</th>
+              <td>{{ row.medicineName }}</td>
+              <td>{{ row.batchNumber }}</td>
+              <td>{{ row.reason }}</td>
+              <td class="num">{{ signedQuantity(row.direction, row.quantity, row.unit) }}</td>
+              <td>{{ row.notes }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-section-card>
+
+@if (confirmOpen() && selectedBatch(); as batch) {
+  <app-inventory-dialog [open]="true" title="Confirm adjustment" (closed)="cancelConfirm()">
+    <dl class="facts">
+      <div>
+        <dt>Medicine</dt>
+        <dd>{{ batch.medicineName }}</dd>
+      </div>
+      <div>
+        <dt>Batch</dt>
+        <dd>{{ batch.batchNumber }}</dd>
+      </div>
+      <div>
+        <dt>Reason</dt>
+        <dd>{{ reason() }}</dd>
+      </div>
+      <div>
+        <dt>Change</dt>
+        <dd>{{ signedQuantity(effectiveDirection(), parsedQuantity(), batch.unit) }}</dd>
+      </div>
+      <div>
+        <dt>Current stock</dt>
+        <dd>{{ formatCount(batch.quantity) }} {{ batch.unit }}</dd>
+      </div>
+      <div>
+        <dt>Resulting stock</dt>
+        <dd>{{ formatCount(preview() ?? batch.quantity) }} {{ batch.unit }}</dd>
+      </div>
+    </dl>
+    @if (notes().trim()) {
+      <p>{{ notes().trim() }}</p>
+    }
+    <div class="modal__actions">
+      <button type="button" class="btn btn-secondary" (click)="cancelConfirm()">Cancel</button>
+      <button type="button" class="btn btn-primary" (click)="confirmSave()">Save adjustment</button>
+    </div>
+  </app-inventory-dialog>
+}

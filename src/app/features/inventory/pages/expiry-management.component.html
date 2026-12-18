@@ -1,0 +1,74 @@
+<div class="toolbar">
+  <label class="field">
+    <span class="visually-hidden">Search by medicine or batch number</span>
+    <svg lucideIcon="search"></svg>
+    <input
+      type="search"
+      placeholder="Search medicine or batch number"
+      [value]="query()"
+      (input)="setQuery(formValue($event))"
+    />
+  </label>
+  <label class="field field--select">
+    <span class="visually-hidden">Filter by expiry period</span>
+    <select [value]="period()" (change)="setPeriod(formValue($event))">
+      <option value="all">All periods</option>
+      <option value="expired">Expired</option>
+      <option value="d30">Within 30 days</option>
+      <option value="d60">31–60 days</option>
+      <option value="d90">61–90 days</option>
+    </select>
+  </label>
+</div>
+
+@if (!hasRows()) {
+  <p class="empty">No batches match this expiry search.</p>
+}
+
+@for (section of sections(); track section.id) {
+  @if (section.rows.length > 0 || (query().trim().length === 0 && period() === 'all')) {
+    <app-section-card [title]="section.title" [subtitle]="section.subtitle">
+      @if (section.rows.length === 0) {
+        <p class="empty">No batches in this period.</p>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Medicine Name</th>
+                <th scope="col">Batch Number</th>
+                <th scope="col" class="num">Quantity</th>
+                <th scope="col">Expiry Date</th>
+                <th scope="col">Supplier</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (batch of section.rows; track trackRow($index, batch)) {
+                <tr>
+                  <th scope="row">{{ batch.medicineName }}</th>
+                  <td>{{ batch.batchNumber }}</td>
+                  <td class="num">{{ formatCount(batch.quantity) }} {{ batch.unit }}</td>
+                  <td>
+                    {{ formatDate(batch.expiryDate) }}
+                    <app-status-badge [label]="batch.status" [tone]="batch.tone" />
+                  </td>
+                  <td>{{ batch.supplier }}</td>
+                  <td>
+                    <a
+                      class="text-action"
+                      routerLink="/inventory/batches"
+                      [queryParams]="{ batch: batch.id }"
+                    >
+                      View
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </app-section-card>
+  }
+}

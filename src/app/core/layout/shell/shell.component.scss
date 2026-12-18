@@ -1,3 +1,8 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
 .skip-link {
   position: absolute;
   left: var(--space-4);
@@ -14,17 +19,28 @@
 }
 
 .app-shell {
-  min-height: 100vh;
+  height: 100%;
+  overflow: hidden;
 }
 
 .app-main {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   min-width: 0;
-  min-height: 100vh;
+  overflow: hidden;
+}
+
+.app-main > app-header {
+  flex: none;
 }
 
 .app-content {
-  width: min(80rem, 100%);
+  flex: 1;
+  width: 100%;
   min-width: 0;
+  min-height: 0;
+  overflow: auto;
   padding: var(--space-5) var(--space-4) var(--space-6);
 }
 

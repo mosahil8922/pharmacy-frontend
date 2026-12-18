@@ -1,0 +1,49 @@
+<app-section-card
+  title="Below minimum"
+  subtitle="Available sellable stock is under the minimum level"
+>
+  @if (rows().length === 0) {
+    <p class="empty">No medicines are below their minimum stock level.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table data-table--wide">
+        <thead>
+          <tr>
+            <th scope="col">Medicine Name</th>
+            <th scope="col" class="num">Available Stock</th>
+            <th scope="col" class="num">Minimum Stock</th>
+            <th scope="col" class="num">Shortage Quantity</th>
+            <th scope="col">Category</th>
+            <th scope="col">Company</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of rows(); track item.id) {
+            <tr>
+              <th scope="row">{{ item.name }}</th>
+              <td class="num">{{ formatCount(item.available) }} {{ item.unit }}</td>
+              <td class="num">{{ formatCount(item.minimumStock) }} {{ item.unit }}</td>
+              <td class="num">{{ formatCount(item.shortage) }} {{ item.unit }}</td>
+              <td>{{ item.category }}</td>
+              <td>{{ item.company }}</td>
+              <td>
+                <app-status-badge [label]="item.status" [tone]="item.tone" />
+              </td>
+              <td>
+                <a
+                  class="text-action"
+                  routerLink="/inventory/stock"
+                  [queryParams]="{ medicine: item.id }"
+                >
+                  View
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-section-card>
