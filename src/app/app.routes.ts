@@ -7,6 +7,7 @@ import { NAV_ITEMS } from './core/navigation/nav-items';
 // Any nav path without a loader opens the shared placeholder page.
 const featureLoaders: Record<string, () => Promise<Routes>> = {
   dashboard: () => import('./features/dashboard/dashboard.routes').then((m) => m.dashboardRoutes),
+  inventory: () => import('./features/inventory/inventory.routes').then((m) => m.inventoryRoutes),
 };
 
 function placeholderLoader(): Promise<Routes> {

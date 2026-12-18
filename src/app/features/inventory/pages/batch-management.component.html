@@ -1,0 +1,128 @@
+<app-section-card title="Batches" [subtitle]="filtered().length + ' batches'">
+  <div class="toolbar">
+    <label class="field">
+      <span class="visually-hidden">Search batches</span>
+      <svg lucideIcon="search"></svg>
+      <input
+        type="search"
+        placeholder="Search medicine or batch number"
+        [value]="query()"
+        (input)="setQuery(formValue($event))"
+      />
+    </label>
+    <label class="field field--select">
+      <span class="visually-hidden">Filter by medicine</span>
+      <select [value]="medicineId()" (change)="setMedicine(formValue($event))">
+        <option value="all">All medicines</option>
+        @for (item of medicineOptions(); track item.id) {
+          <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+    </label>
+    <label class="field field--select">
+      <span class="visually-hidden">Filter by expiry status</span>
+      <select [value]="status()" (change)="setStatus(formValue($event))">
+        <option value="all">All batch statuses</option>
+        @for (item of statuses; track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (filtered().length === 0) {
+    <p class="empty">No batches match these filters.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table data-table--wide">
+        <thead>
+          <tr>
+            <th scope="col">Medicine Name</th>
+            <th scope="col">Batch Number</th>
+            <th scope="col">Manufacturing Date</th>
+            <th scope="col">Expiry Date</th>
+            <th scope="col" class="num">Available Quantity</th>
+            <th scope="col" class="num">Purchase Price</th>
+            <th scope="col" class="num">Selling Price</th>
+            <th scope="col">Supplier</th>
+            <th scope="col">Batch Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (batch of filtered(); track batch.id) {
+            <tr>
+              <th scope="row">{{ batch.medicineName }}</th>
+              <td>{{ batch.batchNumber }}</td>
+              <td>{{ formatDate(batch.manufacturingDate) }}</td>
+              <td>{{ formatDate(batch.expiryDate) }}</td>
+              <td class="num">{{ formatCount(batch.quantity) }} {{ batch.unit }}</td>
+              <td class="num">{{ formatInr(batch.purchasePrice) }}</td>
+              <td class="num">{{ formatInr(batch.sellingPrice) }}</td>
+              <td>{{ batch.supplier }}</td>
+              <td>
+                <app-status-badge [label]="batch.status" [tone]="batch.tone" />
+              </td>
+              <td>
+                <button type="button" class="text-action" (click)="openDetails(batch.id)">
+                  View
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-section-card>
+
+@if (openBatch(); as batch) {
+  <app-inventory-dialog [open]="true" [title]="batch.batchNumber" (closed)="closeDetails()">
+    <dl class="facts">
+      <div>
+        <dt>Medicine</dt>
+        <dd>{{ batch.medicineName }}</dd>
+      </div>
+      <div>
+        <dt>Available quantity</dt>
+        <dd>{{ formatCount(batch.quantity) }} {{ batch.unit }}</dd>
+      </div>
+      <div>
+        <dt>Manufacturing date</dt>
+        <dd>{{ formatDate(batch.manufacturingDate) }}</dd>
+      </div>
+      <div>
+        <dt>Expiry date</dt>
+        <dd>{{ formatDate(batch.expiryDate) }}</dd>
+      </div>
+      <div>
+        <dt>Purchase price</dt>
+        <dd>{{ formatInr(batch.purchasePrice) }}</dd>
+      </div>
+      <div>
+        <dt>Selling price</dt>
+        <dd>{{ formatInr(batch.sellingPrice) }}</dd>
+      </div>
+      <div>
+        <dt>Supplier</dt>
+        <dd>{{ batch.supplier }}</dd>
+      </div>
+      <div>
+        <dt>Status</dt>
+        <dd>
+          <app-status-badge [label]="batch.status" [tone]="batch.tone" />
+        </dd>
+      </div>
+    </dl>
+    @if (batch.status === 'Expired' || batch.status === 'Near Expiry') {
+      <p class="muted">
+        @if (batch.daysLeft < 0) {
+          This batch expired {{ formatCount(batch.daysLeft * -1) }} days ago and is excluded from
+          sellable stock.
+        } @else {
+          {{ formatCount(batch.daysLeft) }} days of shelf life left.
+        }
+      </p>
+    }
+  </app-inventory-dialog>
+}

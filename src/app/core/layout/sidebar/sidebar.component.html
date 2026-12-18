@@ -21,17 +21,51 @@
 
 <nav aria-label="Primary">
   @for (item of items; track item.path) {
-    <a
-      [routerLink]="['/', item.path]"
-      routerLinkActive="is-active"
-      [routerLinkActiveOptions]="{ exact: true }"
-      ariaCurrentWhenActive="page"
-      [attr.title]="layout.collapsed() ? item.label : null"
-      (click)="closeAfterClick()"
-    >
-      <svg [lucideIcon]="item.icon"></svg>
-      <span class="nav-label">{{ item.label }}</span>
-    </a>
+    @if (item.children; as children) {
+      <div class="nav-group" [class.is-open]="groupExpanded(item.path)">
+        <a
+          class="nav-group__toggle"
+          [routerLink]="['/', item.path]"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: false }"
+          [attr.aria-expanded]="groupExpanded(item.path)"
+          [attr.aria-controls]="'nav-' + item.path"
+          [attr.title]="layout.collapsed() ? item.label : null"
+          (click)="onGroupClick($event, item.path)"
+        >
+          <svg [lucideIcon]="item.icon"></svg>
+          <span class="nav-label">{{ item.label }}</span>
+          <svg class="nav-chevron" lucideIcon="chevron-down"></svg>
+        </a>
+        @if (groupExpanded(item.path)) {
+          <div class="nav-sub" [id]="'nav-' + item.path">
+            @for (child of children; track child.label) {
+              <a
+                [routerLink]="child.path ? ['/', item.path, child.path] : ['/', item.path]"
+                routerLinkActive="is-active"
+                [routerLinkActiveOptions]="{ exact: true }"
+                ariaCurrentWhenActive="page"
+                (click)="closeAfterClick()"
+              >
+                <span class="nav-label">{{ child.label }}</span>
+              </a>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <a
+        [routerLink]="['/', item.path]"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        [attr.title]="layout.collapsed() ? item.label : null"
+        (click)="closeAfterClick()"
+      >
+        <svg [lucideIcon]="item.icon"></svg>
+        <span class="nav-label">{{ item.label }}</span>
+      </a>
+    }
   }
 </nav>
 

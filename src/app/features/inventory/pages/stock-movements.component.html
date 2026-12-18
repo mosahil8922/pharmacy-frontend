@@ -1,0 +1,85 @@
+<app-section-card title="Movement history" [subtitle]="pager().label">
+  <div class="toolbar">
+    <label class="field">
+      <span class="visually-hidden">Search movements</span>
+      <svg lucideIcon="search"></svg>
+      <input
+        type="search"
+        placeholder="Search medicine, batch, or reference"
+        [value]="query()"
+        (input)="setQuery(formValue($event))"
+      />
+    </label>
+    <label class="field field--select">
+      <span class="visually-hidden">Filter by medicine</span>
+      <select [value]="medicineId()" (change)="setMedicine(formValue($event))">
+        <option value="all">All medicines</option>
+        @for (item of medicineOptions(); track item.id) {
+          <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+    </label>
+    <label class="field field--select">
+      <span class="visually-hidden">Filter by movement type</span>
+      <select [value]="type()" (change)="setType(formValue($event))">
+        <option value="all">All movements</option>
+        @for (item of types; track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (pager().rows.length === 0) {
+    <p class="empty">No movements match these filters.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table data-table--wide">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Medicine</th>
+            <th scope="col">Batch Number</th>
+            <th scope="col">Movement Type</th>
+            <th scope="col" class="num">Quantity Added</th>
+            <th scope="col" class="num">Quantity Removed</th>
+            <th scope="col" class="num">Previous Stock</th>
+            <th scope="col" class="num">Current Stock</th>
+            <th scope="col">Reference Number</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of pager().rows; track row.id) {
+            <tr>
+              <td>{{ formatDate(row.date) }}</td>
+              <th scope="row">{{ row.medicineName }}</th>
+              <td>{{ row.batchNumber }}</td>
+              <td>
+                <app-status-badge [label]="row.type" [tone]="row.tone" />
+              </td>
+              <td class="num">{{ quantityCell(row.quantityAdded) }}</td>
+              <td class="num">{{ quantityCell(row.quantityRemoved) }}</td>
+              <td class="num">{{ formatCount(row.previousStock) }}</td>
+              <td class="num">{{ formatCount(row.currentStock) }}</td>
+              <td>{{ row.referenceNumber }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="pager">
+    <span>{{ pager().label }}</span>
+    <div class="pager__actions">
+      <button type="button" (click)="previousPage()" [disabled]="pager().current <= 1">
+        <svg lucideIcon="chevron-left"></svg>
+        <span>Previous</span>
+      </button>
+      <button type="button" (click)="nextPage()" [disabled]="pager().current >= pager().pageCount">
+        <span>Next</span>
+        <svg lucideIcon="chevron-right"></svg>
+      </button>
+    </div>
+  </div>
+</app-section-card>

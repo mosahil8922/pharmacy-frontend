@@ -9,6 +9,7 @@
 @import 'bootstrap/scss/reboot';
 @import 'bootstrap/scss/tables';
 @import 'bootstrap/scss/helpers/visually-hidden';
+@import 'styles/inventory';
 
 :root {
   --font-sans: #{$font-family-sans-serif};
@@ -27,7 +28,14 @@
     0 10px 24px color-mix(in srgb, var(--color-text) 4%, transparent);
 }
 
+html,
+body,
+app-root {
+  height: 100%;
+}
+
 body {
+  overflow: hidden;
   font-family: var(--font-sans);
 }
 

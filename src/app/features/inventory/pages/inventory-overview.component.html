@@ -1,0 +1,124 @@
+<div class="stat-grid">
+  @for (stat of stats(); track stat.id) {
+    <app-stat-card
+      [label]="stat.label"
+      [value]="stat.value"
+      [hint]="stat.hint"
+      [icon]="stat.icon"
+      [tone]="stat.tone"
+    />
+  }
+</div>
+
+<div class="panel-grid panel-grid--split">
+  <app-section-card title="Stock status overview" subtitle="Sellable stock against each minimum">
+    <ul class="status-list">
+      @for (row of inventory.overview().statusRows; track row.status) {
+        <li>
+          <div class="status-list__top">
+            <span>{{ row.status }}</span>
+            <strong>{{ formatCount(row.count) }} · {{ row.percent }}%</strong>
+          </div>
+          <div class="meter">
+            <span [style.width.%]="row.percent" [attr.data-tone]="row.tone"></span>
+          </div>
+        </li>
+      }
+    </ul>
+  </app-section-card>
+
+  <app-section-card title="Recently updated inventory" subtitle="Latest quantity changes">
+    @if (inventory.overview().recent.length === 0) {
+      <p class="empty">No inventory updates in this sample.</p>
+    } @else {
+      <ul class="item-list">
+        @for (item of inventory.overview().recent; track item.id) {
+          <li>
+            <div>
+              <a
+                class="text-action"
+                routerLink="/inventory/stock"
+                [queryParams]="{ medicine: item.id }"
+              >
+                {{ item.name }}
+              </a>
+              <span>{{ item.company }} · {{ formatDate(item.updatedAt) }}</span>
+            </div>
+            <div class="item-list__meta">
+              <app-status-badge [label]="item.status" [tone]="item.tone" />
+              <span>{{ formatCount(item.available) }} {{ item.unit }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </app-section-card>
+</div>
+
+<div class="panel-grid panel-grid--split">
+  <app-section-card title="Low stock alerts" subtitle="Below the minimum level">
+    @if (inventory.overview().lowStockItems.length === 0) {
+      <p class="empty">No medicines are below their minimum.</p>
+    } @else {
+      <p class="section-link">
+        <a class="text-action" routerLink="/inventory/low-stock">View all</a>
+      </p>
+      <ul class="item-list">
+        @for (item of inventory.overview().lowStockItems; track item.id) {
+          <li>
+            <div>
+              <a
+                class="text-action"
+                routerLink="/inventory/stock"
+                [queryParams]="{ medicine: item.id }"
+              >
+                {{ item.name }}
+              </a>
+              <span>{{ item.category }} · {{ item.company }}</span>
+            </div>
+            <div class="item-list__meta">
+              <app-status-badge [label]="item.status" [tone]="item.tone" />
+              <span>
+                {{ formatCount(item.available) }} left · minimum
+                {{ formatCount(item.minimumStock) }}
+              </span>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </app-section-card>
+
+  <app-section-card title="Expiring medicines" subtitle="Batches inside the next 90 days">
+    @if (inventory.overview().expiring.length === 0) {
+      <p class="empty">No batches expire within 90 days.</p>
+    } @else {
+      <p class="section-link">
+        <a class="text-action" routerLink="/inventory/expiry">View all</a>
+      </p>
+      <ul class="item-list">
+        @for (batch of inventory.overview().expiring; track batch.id) {
+          <li>
+            <div>
+              <a
+                class="text-action"
+                routerLink="/inventory/batches"
+                [queryParams]="{ batch: batch.id }"
+              >
+                {{ batch.medicineName }}
+              </a>
+              <span>{{ batch.batchNumber }} · {{ batch.supplier }}</span>
+            </div>
+            <div class="item-list__meta">
+              <app-status-badge [label]="batch.daysLeft + ' days'" [tone]="batch.tone" />
+              <span
+                >{{ formatCount(batch.quantity) }} {{ batch.unit }} ·
+                {{ formatDate(batch.expiryDate) }}</span
+              >
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </app-section-card>
+</div>
