@@ -1,0 +1,124 @@
+<div class="stat-grid">
+  @for (stat of stats(); track stat.id) {
+    <app-stat-card
+      [label]="stat.label"
+      [value]="stat.value"
+      [hint]="stat.hint"
+      [icon]="stat.icon"
+      [tone]="stat.tone"
+    />
+  }
+</div>
+
+<app-section-card
+  title="Payment summary"
+  subtitle="Read-only. Supplier payments are recorded later in Purchase and Payment Management."
+>
+  <div class="toolbar toolbar--filters">
+    <label class="field">
+      <span class="visually-hidden">From date</span>
+      <input type="date" [value]="fromDate()" (input)="setFromDate(formValue($event))" />
+    </label>
+    <label class="field">
+      <span class="visually-hidden">To date</span>
+      <input type="date" [value]="toDate()" (input)="setToDate(formValue($event))" />
+    </label>
+    <label class="field field--select">
+      <span class="visually-hidden">Filter by payment status</span>
+      <select [value]="paymentStatus()" (change)="setPaymentStatus(formValue($event))">
+        <option value="all">All payment statuses</option>
+        @for (item of paymentStatuses; track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+    </label>
+    <label class="field field--select">
+      <span class="visually-hidden">Filter by supplier</span>
+      <select [value]="supplierId()" (change)="setSupplier(formValue($event))">
+        <option value="all">All suppliers</option>
+        @for (item of supplierOptions(); track item.id) {
+          <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (filteredPurchases().length === 0) {
+    <p class="empty">No purchase invoices match these filters.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table data-table--wide">
+        <thead>
+          <tr>
+            <th scope="col">Supplier</th>
+            <th scope="col">Purchase Invoice Number</th>
+            <th scope="col">Purchase Date</th>
+            <th scope="col" class="num">Total Amount</th>
+            <th scope="col" class="num">Paid Amount</th>
+            <th scope="col" class="num">Outstanding Amount</th>
+            <th scope="col">Payment Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of filteredPurchases(); track row.id) {
+            <tr>
+              <td>
+                <a class="text-action" [routerLink]="['/suppliers', row.supplierId]">{{
+                  supplierName(row.supplierId)
+                }}</a>
+              </td>
+              <th scope="row">{{ row.invoiceNumber }}</th>
+              <td>{{ formatDate(row.purchaseDate) }}</td>
+              <td class="num">{{ formatInr(row.totalAmount) }}</td>
+              <td class="num">{{ formatInr(row.paidAmount) }}</td>
+              <td class="num">{{ formatInr(row.outstandingAmount) }}</td>
+              <td>
+                <app-status-badge [label]="row.paymentStatus" [tone]="paymentTone(row.paymentStatus)" />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-section-card>
+
+<app-section-card
+  title="Overdue payments"
+  subtitle="Illustrative open invoices older than 30 days. No payment is recorded here."
+>
+  @if (overdueRows().length === 0) {
+    <p class="empty">No overdue invoices match these filters.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Supplier</th>
+            <th scope="col">Invoice</th>
+            <th scope="col">Purchase Date</th>
+            <th scope="col" class="num">Outstanding Amount</th>
+            <th scope="col">Payment Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of overdueRows(); track row.id) {
+            <tr>
+              <td>
+                <a class="text-action" [routerLink]="['/suppliers', row.supplierId]">{{
+                  row.supplierName
+                }}</a>
+              </td>
+              <th scope="row">{{ row.invoiceNumber }}</th>
+              <td>{{ formatDate(row.purchaseDate) }}</td>
+              <td class="num">{{ formatInr(row.outstandingAmount) }}</td>
+              <td>
+                <app-status-badge [label]="row.paymentStatus" [tone]="paymentTone(row.paymentStatus)" />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-section-card>

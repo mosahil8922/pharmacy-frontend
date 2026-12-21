@@ -1,0 +1,263 @@
+import { Supplier } from '../models/supplier.model';
+import { SupplierAddress } from '../models/supplier-address.model';
+import { SupplierBankDetails } from '../models/supplier-bank-details.model';
+import { SupplierStatus } from '../models/supplier-status.model';
+import { SupplierType } from '../models/supplier-type.model';
+
+export const suppliers: readonly Supplier[] = [
+  supplier({
+    id: 'sup-medplus',
+    code: 'SUP-MEDPLUS',
+    name: 'MedPlus Distributors',
+    contactPerson: 'Anita Sharma',
+    type: 'Distributor',
+    phone: '9876501001',
+    email: 'trade@medplusdist.example',
+    gstin: '27AABCM1234A1Z5',
+    pan: 'AABCM1234A',
+    city: 'Mumbai',
+    state: 'Maharashtra',
+    pinCode: '400001',
+    registeredAt: '2025-04-12',
+    description: 'Primary distributor for branded tablets and syrups.',
+  }),
+  supplier({
+    id: 'sup-apollo',
+    code: 'SUP-APOLLO',
+    name: 'Apollo Wholesale Hub',
+    contactPerson: 'Rahul Mehta',
+    type: 'Wholesaler',
+    phone: '9876501002',
+    email: 'orders@apollowholesale.example',
+    gstin: '29AADCA2345B1Z8',
+    pan: 'AADCA2345B',
+    city: 'Bengaluru',
+    state: 'Karnataka',
+    pinCode: '560001',
+    registeredAt: '2025-06-03',
+    description: 'Hospital packs and chronic-care cartons.',
+  }),
+  supplier({
+    id: 'sup-cipla',
+    code: 'SUP-CIPLA',
+    name: 'Cipla Direct Supply',
+    contactPerson: 'Neha Kulkarni',
+    type: 'Manufacturer',
+    phone: '9876501003',
+    email: 'supply@cipladirect.example',
+    gstin: '27AAACC3456C1Z1',
+    pan: 'AAACC3456C',
+    city: 'Mumbai',
+    state: 'Maharashtra',
+    pinCode: '400013',
+    registeredAt: '2025-07-18',
+    description: 'Direct manufacturer supply for inhalers and acute care.',
+  }),
+  supplier({
+    id: 'sup-sun',
+    code: 'SUP-SUN',
+    name: 'Sun Trade Agencies',
+    contactPerson: 'Vikram Patel',
+    type: 'Distributor',
+    phone: '9876501004',
+    email: 'desk@suntrade.example',
+    gstin: '24AABCS4567D1Z3',
+    pan: 'AABCS4567D',
+    city: 'Ahmedabad',
+    state: 'Gujarat',
+    pinCode: '380001',
+    registeredAt: '2025-08-09',
+    description: 'Chronic-care and dermatology brands.',
+  }),
+  supplier({
+    id: 'sup-alkem',
+    code: 'SUP-ALKEM',
+    name: 'Alkem Trade House',
+    contactPerson: 'Sneha Iyer',
+    type: 'Distributor',
+    phone: '9876501005',
+    email: 'alkemtrade@example.com',
+    gstin: '27AABCA5678E1Z6',
+    pan: 'AABCA5678E',
+    city: 'Pune',
+    state: 'Maharashtra',
+    pinCode: '411001',
+    registeredAt: '2025-09-21',
+    description: 'Oral antibiotics and hospital strips.',
+  }),
+  supplier({
+    id: 'sup-local',
+    code: 'SUP-LOCAL',
+    name: 'City Medico Agencies',
+    contactPerson: 'Imran Khan',
+    type: 'Local Supplier',
+    phone: '9876501006',
+    email: 'citymedico@example.com',
+    gstin: '07AAGCC6789F1Z2',
+    pan: 'AAGCC6789F',
+    city: 'New Delhi',
+    state: 'Delhi',
+    pinCode: '110001',
+    registeredAt: '2026-01-14',
+    description: 'Same-day local replenishment for the counter.',
+  }),
+  supplier({
+    id: 'sup-north',
+    code: 'SUP-NORTH',
+    name: 'North India Pharma',
+    contactPerson: 'Pooja Verma',
+    type: 'Wholesaler',
+    phone: '9876501007',
+    email: 'northpharma@example.com',
+    gstin: '03AABCN7890G1Z4',
+    pan: 'AABCN7890G',
+    city: 'Ludhiana',
+    state: 'Punjab',
+    pinCode: '141001',
+    registeredAt: '2025-11-02',
+    status: 'Inactive',
+    description: 'Paused after a delayed winter shipment.',
+  }),
+  supplier({
+    id: 'sup-coastal',
+    code: 'SUP-COAST',
+    name: 'Coastal Drug House',
+    contactPerson: 'Arjun Nair',
+    type: 'Distributor',
+    phone: '9876501008',
+    email: 'coastal@example.com',
+    gstin: '32AABCC8901H1Z7',
+    pan: 'AABCC8901H',
+    city: 'Kochi',
+    state: 'Kerala',
+    pinCode: '682001',
+    registeredAt: '2026-03-08',
+    description: 'Southern distributor with open invoices.',
+  }),
+  supplier({
+    id: 'sup-green',
+    code: 'SUP-GREEN',
+    name: 'Greenleaf Ayurveda Supply',
+    contactPerson: 'Meera Joshi',
+    type: 'Manufacturer',
+    phone: '9876501009',
+    email: 'greenleaf@example.com',
+    gstin: '27AAGCG9012J1Z9',
+    pan: 'AAGCG9012J',
+    city: 'Nashik',
+    state: 'Maharashtra',
+    pinCode: '422001',
+    registeredAt: '2026-10-19',
+    description: 'Ayurvedic syrups and wellness packs.',
+  }),
+  supplier({
+    id: 'sup-metro',
+    code: 'SUP-METRO',
+    name: 'Metro Surgicals',
+    contactPerson: 'Karan Desai',
+    type: 'Wholesaler',
+    phone: '9876501010',
+    email: 'metro.surgicals@example.com',
+    gstin: '27AABCM0123K1Z0',
+    pan: 'AABCM0123K',
+    city: 'Thane',
+    state: 'Maharashtra',
+    pinCode: '400601',
+    registeredAt: '2026-11-28',
+    status: 'Inactive',
+    description: 'Surgical consumables, currently inactive.',
+  }),
+  supplier({
+    id: 'sup-wellness',
+    code: 'SUP-WELL',
+    name: 'Wellness Cart Distributors',
+    contactPerson: 'Divya Rao',
+    type: 'Distributor',
+    phone: '9876501011',
+    email: 'wellnesscart@example.com',
+    gstin: '36AABCW1234L1Z5',
+    pan: 'AABCW1234L',
+    city: 'Hyderabad',
+    state: 'Telangana',
+    pinCode: '500001',
+    registeredAt: '2026-12-12',
+    description: 'OTC and personal-care cartons.',
+  }),
+  supplier({
+    id: 'sup-apex',
+    code: 'SUP-APEX',
+    name: 'Apex Hospital Supplies',
+    contactPerson: 'Farhan Ali',
+    type: 'Wholesaler',
+    phone: '9876501012',
+    email: 'apex.hospital@example.com',
+    gstin: '09AABCA2345M1Z8',
+    pan: 'AABCA2345M',
+    city: 'Lucknow',
+    state: 'Uttar Pradesh',
+    pinCode: '226001',
+    registeredAt: '2026-12-18',
+    description: 'Recently added hospital-supply account.',
+  }),
+];
+
+function supplier(input: {
+  id: string;
+  code: string;
+  name: string;
+  contactPerson: string;
+  type: SupplierType;
+  phone: string;
+  email: string;
+  gstin: string;
+  pan: string;
+  city: string;
+  state: string;
+  pinCode: string;
+  registeredAt: string;
+  description: string;
+  status?: SupplierStatus;
+}): Supplier {
+  return {
+    id: input.id,
+    code: input.code,
+    name: input.name,
+    contactPerson: input.contactPerson,
+    type: input.type,
+    description: input.description,
+    phone: input.phone,
+    alternatePhone: '',
+    email: input.email,
+    website: '',
+    gstin: input.gstin,
+    pan: input.pan,
+    drugLicenseNumber: `DL-${input.pinCode.slice(0, 2)}-${input.code.slice(-4)}`,
+    registrationNumber: '',
+    address: address(input.city, input.state, input.pinCode),
+    bank: bank(input.name),
+    notes: '',
+    status: input.status ?? 'Active',
+    registeredAt: input.registeredAt,
+    updatedAt: input.registeredAt,
+  };
+}
+
+function address(city: string, state: string, pinCode: string): SupplierAddress {
+  return {
+    line1: `${city} trade yard`,
+    line2: '',
+    city,
+    state,
+    pinCode,
+    country: 'India',
+  };
+}
+
+function bank(name: string): SupplierBankDetails {
+  return {
+    accountHolderName: name,
+    bankName: 'State Bank of India',
+    accountNumber: '',
+    ifsc: 'SBIN0001234',
+  };
+}

@@ -1,0 +1,98 @@
+<div class="stat-grid">
+  @for (stat of stats(); track stat.id) {
+    <app-stat-card
+      [label]="stat.label"
+      [value]="stat.value"
+      [hint]="stat.hint"
+      [icon]="stat.icon"
+      [tone]="stat.tone"
+    />
+  }
+</div>
+
+<div class="panel-grid panel-grid--split">
+  <app-section-card title="Recently added suppliers" subtitle="Newest register records">
+    @if (suppliers.overview().recentAdded.length === 0) {
+      <p class="empty">No suppliers in the register yet.</p>
+    } @else {
+      <ul class="item-list">
+        @for (item of suppliers.overview().recentAdded; track item.id) {
+          <li>
+            <div>
+              <a class="text-action" [routerLink]="['/suppliers', item.id]">{{ item.name }}</a>
+              <span>{{ item.code }} · {{ formatDate(item.registeredAt) }}</span>
+            </div>
+            <app-status-badge [label]="item.status" [tone]="item.tone" />
+          </li>
+        }
+      </ul>
+    }
+  </app-section-card>
+
+  <app-section-card title="Top suppliers by purchase amount" subtitle="Sample purchase invoices">
+    @if (suppliers.overview().topByPurchase.length === 0) {
+      <p class="empty">No purchase sample is recorded yet.</p>
+    } @else {
+      <ul class="item-list">
+        @for (item of suppliers.overview().topByPurchase; track item.id) {
+          <li>
+            <div>
+              <a class="text-action" [routerLink]="['/suppliers', item.id]">{{ item.name }}</a>
+              <span>{{ item.contactPerson }} · {{ item.address.city }}</span>
+            </div>
+            <span>{{ formatInr(item.totalPurchaseAmount) }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </app-section-card>
+</div>
+
+<div class="panel-grid panel-grid--split">
+  <app-section-card
+    title="Recent supplier transactions"
+    subtitle="Read-only sample from purchases and payments"
+  >
+    @if (suppliers.overview().recentTransactions.length === 0) {
+      <p class="empty">No supplier transactions are recorded yet.</p>
+    } @else {
+      <ul class="item-list">
+        @for (row of suppliers.overview().recentTransactions; track row.id) {
+          <li>
+            <div>
+              <a class="text-action" [routerLink]="['/suppliers', row.supplierId]">{{
+                row.supplierName
+              }}</a>
+              <span>{{ row.kind }} · {{ row.reference }} · {{ formatDate(row.date) }}</span>
+            </div>
+            <div>
+              <span>{{ formatInr(row.amount) }}</span>
+              <app-status-badge [label]="row.status" [tone]="paymentTone(row.status)" />
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </app-section-card>
+
+  <app-section-card title="Suppliers with outstanding payments" subtitle="Open sample balances">
+    <p class="section-link">
+      <a class="text-action" routerLink="/suppliers/payments">Open payment summary</a>
+    </p>
+    @if (suppliers.overview().outstandingSuppliers.length === 0) {
+      <p class="empty">No supplier has an outstanding balance.</p>
+    } @else {
+      <ul class="item-list">
+        @for (item of suppliers.overview().outstandingSuppliers; track item.id) {
+          <li>
+            <div>
+              <a class="text-action" [routerLink]="['/suppliers', item.id]">{{ item.name }}</a>
+              <span>{{ item.paymentStatus }} · {{ formatCount(item.invoiceCount) }} invoices</span>
+            </div>
+            <span>{{ formatInr(item.outstandingAmount) }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </app-section-card>
+</div>

@@ -1,0 +1,152 @@
+@if (suppliers.notice(); as note) {
+  <div class="banner" role="status">
+    <p>{{ note }}</p>
+    <button type="button" (click)="suppliers.clearNotice()">Dismiss</button>
+  </div>
+}
+@if (actionError(); as note) {
+  <div class="banner banner--error" role="alert">
+    <p>{{ note }}</p>
+    <button type="button" (click)="actionError.set(null)">Dismiss</button>
+  </div>
+}
+
+<app-section-card title="Supplier register" [subtitle]="pager().label">
+  <a cardAction class="btn btn-primary" routerLink="/suppliers/add">Add supplier</a>
+  <div class="toolbar toolbar--filters">
+    <label class="field">
+      <span class="visually-hidden">Search by supplier name, code, or phone</span>
+      <svg lucideIcon="search"></svg>
+      <input
+        type="search"
+        placeholder="Search name, code, or phone"
+        [value]="query()"
+        (input)="setQuery(formValue($event))"
+      />
+    </label>
+    <label class="field field--select">
+      <span class="visually-hidden">Filter by supplier status</span>
+      <select [value]="status()" (change)="setStatus(formValue($event))">
+        <option value="all">All statuses</option>
+        @for (item of statuses; track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+    </label>
+    <label class="field field--select">
+      <span class="visually-hidden">Filter by payment status</span>
+      <select [value]="paymentStatus()" (change)="setPaymentStatus(formValue($event))">
+        <option value="all">All payment statuses</option>
+        @for (item of paymentStatuses; track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (pager().rows.length === 0) {
+    <p class="empty">No suppliers match these filters.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table data-table--catalog">
+        <thead>
+          <tr>
+            @for (column of columns; track column.key) {
+              <th
+                scope="col"
+                [class.num]="column.numeric"
+                [attr.aria-sort]="ariaSort(column.key)"
+              >
+                <button type="button" class="sort" (click)="sortBy(column.key)">
+                  {{ column.label }}
+                  @if (sortKey() === column.key) {
+                    <svg [lucideIcon]="sortDir() === 'asc' ? 'chevron-up' : 'chevron-down'"></svg>
+                  }
+                </button>
+              </th>
+            }
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of pager().rows; track item.id) {
+            <tr>
+              <th scope="row">{{ item.code }}</th>
+              <td>
+                <a class="text-action" [routerLink]="['/suppliers', item.id]">{{ item.name }}</a>
+              </td>
+              <td>{{ item.contactPerson }}</td>
+              <td>{{ item.phone }}</td>
+              <td>{{ item.email }}</td>
+              <td>{{ item.gstin || '—' }}</td>
+              <td class="num">{{ formatInr(item.totalPurchaseAmount) }}</td>
+              <td class="num">{{ formatInr(item.outstandingAmount) }}</td>
+              <td>
+                <app-status-badge [label]="item.status" [tone]="item.tone" />
+              </td>
+              <td class="actions-cell">
+                <button
+                  type="button"
+                  class="icon-button"
+                  [attr.aria-expanded]="menuId() === item.id"
+                  aria-haspopup="menu"
+                  [attr.aria-label]="'Actions for ' + item.name"
+                  (click)="toggleMenu(item.id, $event)"
+                >
+                  <svg lucideIcon="more-horizontal"></svg>
+                </button>
+                @if (menuId() === item.id) {
+                  <div
+                    class="row-menu"
+                    role="menu"
+                    [style.top.px]="menuTop()"
+                    [style.left.px]="menuLeft()"
+                    (click)="$event.stopPropagation()"
+                  >
+                    <a role="menuitem" [routerLink]="['/suppliers', item.id]">View</a>
+                    <a role="menuitem" [routerLink]="['/suppliers', item.id, 'edit']">Edit</a>
+                    <button type="button" role="menuitem" (click)="askStatus(item)">
+                      {{ item.status === 'Active' ? 'Deactivate' : 'Activate' }}
+                    </button>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="pager">
+    <span>{{ pager().label }}</span>
+    <div class="pager__actions">
+      <button type="button" (click)="previousPage()" [disabled]="pager().current <= 1">
+        <svg lucideIcon="chevron-left"></svg>
+        <span>Previous</span>
+      </button>
+      <button type="button" (click)="nextPage()" [disabled]="pager().current >= pager().pageCount">
+        <span>Next</span>
+        <svg lucideIcon="chevron-right"></svg>
+      </button>
+    </div>
+  </div>
+</app-section-card>
+
+<app-supplier-dialog [open]="!!pending()" [title]="confirmTitle()" (closed)="closePending()">
+  @if (pending(); as choice) {
+    <p>
+      @if (choice.status === 'Active') {
+        Deactivate {{ choice.name }}? It stays in the register and drops out of active purchasing.
+      } @else {
+        Activate {{ choice.name }}? It returns to the active register.
+      }
+    </p>
+    <div class="modal__actions">
+      <button type="button" class="btn btn-secondary" (click)="closePending()">Cancel</button>
+      <button type="button" class="btn btn-primary" (click)="confirmPending()">
+        {{ confirmTitle() }}
+      </button>
+    </div>
+  }
+</app-supplier-dialog>

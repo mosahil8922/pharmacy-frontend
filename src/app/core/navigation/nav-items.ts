@@ -56,7 +56,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: 'Suppliers',
     path: 'suppliers',
     icon: 'building-2',
-    summary: 'Distributors and purchase contacts will be kept here.',
+    summary: 'Distributors and purchase contacts.',
+    children: [
+      { label: 'Supplier Overview', path: '' },
+      { label: 'Supplier List', path: 'list' },
+      { label: 'Payment Summary', path: 'payments' },
+    ],
   },
   {
     label: 'Reports',
