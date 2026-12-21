@@ -48,39 +48,40 @@
 }
 
 .inventory-page,
-.medicines-page {
+.medicines-page,
+.suppliers-page {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
 }
 
-:is(.inventory, .medicines) .stat-grid,
-:is(.inventory, .medicines) .panel-grid {
+:is(.inventory, .medicines, .suppliers) .stat-grid,
+:is(.inventory, .medicines, .suppliers) .panel-grid {
   display: grid;
   gap: var(--space-4);
   min-width: 0;
 }
 
-:is(.inventory, .medicines) .stat-grid {
+:is(.inventory, .medicines, .suppliers) .stat-grid {
   grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
 }
 
-:is(.inventory, .medicines) .toolbar,
-:is(.inventory, .medicines) .form-actions,
-:is(.inventory, .medicines) .choice,
-:is(.inventory, .medicines) .modal__actions,
-:is(.inventory, .medicines) .banner {
+:is(.inventory, .medicines, .suppliers) .toolbar,
+:is(.inventory, .medicines, .suppliers) .form-actions,
+:is(.inventory, .medicines, .suppliers) .choice,
+:is(.inventory, .medicines, .suppliers) .modal__actions,
+:is(.inventory, .medicines, .suppliers) .banner {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
 }
 
-:is(.inventory, .medicines) .toolbar {
+:is(.inventory, .medicines, .suppliers) .toolbar {
   margin-bottom: var(--space-4);
 }
 
-:is(.inventory, .medicines) .field {
+:is(.inventory, .medicines, .suppliers) .field {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -93,22 +94,22 @@
   color: var(--color-muted);
 }
 
-:is(.inventory, .medicines) .field--select {
+:is(.inventory, .medicines, .suppliers) .field--select {
   flex: 0 1 12rem;
   min-width: 9.5rem;
 }
 
-:is(.inventory, .medicines) .field svg {
+:is(.inventory, .medicines, .suppliers) .field svg {
   width: 1rem;
   height: 1rem;
   flex: none;
 }
 
-:is(.inventory, .medicines) .field input,
-:is(.inventory, .medicines) .field select,
-:is(.inventory, .medicines) .control input,
-:is(.inventory, .medicines) .control select,
-:is(.inventory, .medicines) .control textarea {
+:is(.inventory, .medicines, .suppliers) .field input,
+:is(.inventory, .medicines, .suppliers) .field select,
+:is(.inventory, .medicines, .suppliers) .control input,
+:is(.inventory, .medicines, .suppliers) .control select,
+:is(.inventory, .medicines, .suppliers) .control textarea {
   width: 100%;
   min-width: 0;
   border: 0;
@@ -117,86 +118,86 @@
   font: inherit;
 }
 
-:is(.inventory, .medicines) .field input,
-:is(.inventory, .medicines) .field select {
+:is(.inventory, .medicines, .suppliers) .field input,
+:is(.inventory, .medicines, .suppliers) .field select {
   padding: 0.6rem 0;
 }
 
-:is(.inventory, .medicines) .field input:focus,
-:is(.inventory, .medicines) .field select:focus,
-:is(.inventory, .medicines) .control input:focus,
-:is(.inventory, .medicines) .control select:focus,
-:is(.inventory, .medicines) .control textarea:focus {
+:is(.inventory, .medicines, .suppliers) .field input:focus,
+:is(.inventory, .medicines, .suppliers) .field select:focus,
+:is(.inventory, .medicines, .suppliers) .control input:focus,
+:is(.inventory, .medicines, .suppliers) .control select:focus,
+:is(.inventory, .medicines, .suppliers) .control textarea:focus {
   outline: none;
 }
 
-:is(.inventory, .medicines) .field:focus-within,
-:is(.inventory, .medicines) .control input:focus,
-:is(.inventory, .medicines) .control select:focus,
-:is(.inventory, .medicines) .control textarea:focus {
+:is(.inventory, .medicines, .suppliers) .field:focus-within,
+:is(.inventory, .medicines, .suppliers) .control input:focus,
+:is(.inventory, .medicines, .suppliers) .control select:focus,
+:is(.inventory, .medicines, .suppliers) .control textarea:focus {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 
-:is(.inventory, .medicines) .control {
+:is(.inventory, .medicines, .suppliers) .control {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
   min-width: 0;
 }
 
-:is(.inventory, .medicines) .control > span,
-:is(.inventory, .medicines) .choice legend {
+:is(.inventory, .medicines, .suppliers) .control > span,
+:is(.inventory, .medicines, .suppliers) .choice legend {
   color: var(--color-text);
   font-size: 0.8125rem;
   font-weight: 650;
 }
 
-:is(.inventory, .medicines) .control input,
-:is(.inventory, .medicines) .control select,
-:is(.inventory, .medicines) .control textarea {
+:is(.inventory, .medicines, .suppliers) .control input,
+:is(.inventory, .medicines, .suppliers) .control select,
+:is(.inventory, .medicines, .suppliers) .control textarea {
   padding: 0.6rem 0.7rem;
   border: 1px solid var(--color-border);
   border-radius: 0.7rem;
   background: var(--color-surface);
 }
 
-:is(.inventory, .medicines) .control textarea {
+:is(.inventory, .medicines, .suppliers) .control textarea {
   min-height: 5.5rem;
   resize: vertical;
 }
 
-:is(.inventory, .medicines) .control.is-invalid input,
-:is(.inventory, .medicines) .control.is-invalid select,
-:is(.inventory, .medicines) .control.is-invalid textarea {
+:is(.inventory, .medicines, .suppliers) .control.is-invalid input,
+:is(.inventory, .medicines, .suppliers) .control.is-invalid select,
+:is(.inventory, .medicines, .suppliers) .control.is-invalid textarea {
   border-color: var(--color-danger);
 }
 
-:is(.inventory, .medicines) .field-error {
+:is(.inventory, .medicines, .suppliers) .field-error {
   margin: 0;
   color: var(--color-danger);
   font-size: 0.75rem;
 }
 
-:is(.inventory, .medicines) .form-grid {
+:is(.inventory, .medicines, .suppliers) .form-grid {
   display: grid;
   gap: var(--space-4);
 }
 
-:is(.inventory, .medicines) .choice {
+:is(.inventory, .medicines, .suppliers) .choice {
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-:is(.inventory, .medicines) .choice label {
+:is(.inventory, .medicines, .suppliers) .choice label {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   font-weight: 600;
 }
 
-:is(.inventory, .medicines) .preview {
+:is(.inventory, .medicines, .suppliers) .preview {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -208,34 +209,34 @@
   background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
 }
 
-:is(.inventory, .medicines) .preview span,
-:is(.inventory, .medicines) .muted {
+:is(.inventory, .medicines, .suppliers) .preview span,
+:is(.inventory, .medicines, .suppliers) .muted {
   color: var(--color-muted);
   font-size: 0.8125rem;
 }
 
-:is(.inventory, .medicines) .preview strong {
+:is(.inventory, .medicines, .suppliers) .preview strong {
   font-variant-numeric: tabular-nums;
 }
 
-:is(.inventory, .medicines) .table-wrap {
+:is(.inventory, .medicines, .suppliers) .table-wrap {
   max-width: 100%;
   overflow-x: auto;
 }
 
-:is(.inventory, .medicines) .data-table {
+:is(.inventory, .medicines, .suppliers) .data-table {
   width: 100%;
   min-width: 44rem;
   border-collapse: collapse;
   font-size: 0.875rem;
 }
 
-:is(.inventory, .medicines) .data-table--wide {
+:is(.inventory, .medicines, .suppliers) .data-table--wide {
   min-width: 68rem;
 }
 
-:is(.inventory, .medicines) .data-table th,
-:is(.inventory, .medicines) .data-table td {
+:is(.inventory, .medicines, .suppliers) .data-table th,
+:is(.inventory, .medicines, .suppliers) .data-table td {
   padding: 0.75rem;
   border-bottom: 1px solid var(--color-border);
   text-align: left;
@@ -243,7 +244,7 @@
   white-space: nowrap;
 }
 
-:is(.inventory, .medicines) .data-table thead th {
+:is(.inventory, .medicines, .suppliers) .data-table thead th {
   color: var(--color-muted);
   font-size: 0.75rem;
   font-weight: 650;
@@ -251,16 +252,16 @@
   text-transform: uppercase;
 }
 
-:is(.inventory, .medicines) .data-table tbody th {
+:is(.inventory, .medicines, .suppliers) .data-table tbody th {
   font-weight: 650;
 }
 
-:is(.inventory, .medicines) .num {
+:is(.inventory, .medicines, .suppliers) .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-:is(.inventory, .medicines) .sort {
+:is(.inventory, .medicines, .suppliers) .sort {
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
@@ -275,19 +276,19 @@
   cursor: pointer;
 }
 
-:is(.inventory, .medicines) .sort svg,
-:is(.inventory, .medicines) .pager button svg,
-:is(.inventory, .medicines) .btn svg {
+:is(.inventory, .medicines, .suppliers) .sort svg,
+:is(.inventory, .medicines, .suppliers) .pager button svg,
+:is(.inventory, .medicines, .suppliers) .btn svg {
   width: 1rem;
   height: 1rem;
 }
 
-:is(.inventory, .medicines) .empty {
+:is(.inventory, .medicines, .suppliers) .empty {
   margin: 0;
   color: var(--color-muted);
 }
 
-:is(.inventory, .medicines) .pager {
+:is(.inventory, .medicines, .suppliers) .pager {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -298,14 +299,14 @@
   font-size: 0.8125rem;
 }
 
-:is(.inventory, .medicines) .pager__actions {
+:is(.inventory, .medicines, .suppliers) .pager__actions {
   display: flex;
   gap: var(--space-2);
 }
 
-:is(.inventory, .medicines) .pager button,
-:is(.inventory, .medicines) .btn,
-:is(.inventory, .medicines) .icon-button {
+:is(.inventory, .medicines, .suppliers) .pager button,
+:is(.inventory, .medicines, .suppliers) .btn,
+:is(.inventory, .medicines, .suppliers) .icon-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -316,48 +317,48 @@
   cursor: pointer;
 }
 
-:is(.inventory, .medicines) .pager button,
-:is(.inventory, .medicines) .btn-secondary,
-:is(.inventory, .medicines) .icon-button {
+:is(.inventory, .medicines, .suppliers) .pager button,
+:is(.inventory, .medicines, .suppliers) .btn-secondary,
+:is(.inventory, .medicines, .suppliers) .icon-button {
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
 }
 
-:is(.inventory, .medicines) .pager button {
+:is(.inventory, .medicines, .suppliers) .pager button {
   padding: 0.4rem 0.7rem;
 }
 
-:is(.inventory, .medicines) .btn {
+:is(.inventory, .medicines, .suppliers) .btn {
   padding: 0.55rem 0.95rem;
   border: 1px solid transparent;
   text-decoration: none;
 }
 
-:is(.inventory, .medicines) .btn-primary,
-:is(.inventory, .medicines) .btn-primary:hover:not(:disabled) {
+:is(.inventory, .medicines, .suppliers) .btn-primary,
+:is(.inventory, .medicines, .suppliers) .btn-primary:hover:not(:disabled) {
   background: var(--color-primary);
   color: var(--color-surface);
 }
 
-:is(.inventory, .medicines) .btn-primary:hover:not(:disabled) {
+:is(.inventory, .medicines, .suppliers) .btn-primary:hover:not(:disabled) {
   background: var(--color-primary-dark);
 }
 
-:is(.inventory, .medicines) .btn-secondary:hover:not(:disabled),
-:is(.inventory, .medicines) .pager button:hover:not(:disabled) {
+:is(.inventory, .medicines, .suppliers) .btn-secondary:hover:not(:disabled),
+:is(.inventory, .medicines, .suppliers) .pager button:hover:not(:disabled) {
   border-color: var(--color-primary);
   color: var(--color-primary-dark);
 }
 
-:is(.inventory, .medicines) .btn:disabled,
-:is(.inventory, .medicines) .pager button:disabled {
+:is(.inventory, .medicines, .suppliers) .btn:disabled,
+:is(.inventory, .medicines, .suppliers) .pager button:disabled {
   color: var(--color-muted);
   cursor: not-allowed;
   opacity: 0.6;
 }
 
-:is(.inventory, .medicines) .text-action {
+:is(.inventory, .medicines, .suppliers) .text-action {
   padding: 0;
   border: 0;
   background: transparent;
@@ -368,11 +369,11 @@
   cursor: pointer;
 }
 
-:is(.inventory, .medicines) .text-action:hover {
+:is(.inventory, .medicines, .suppliers) .text-action:hover {
   color: var(--color-primary-dark);
 }
 
-:is(.inventory, .medicines) .item-list {
+:is(.inventory, .medicines, .suppliers) .item-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -381,7 +382,7 @@
   list-style: none;
 }
 
-:is(.inventory, .medicines) .item-list li {
+:is(.inventory, .medicines, .suppliers) .item-list li {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -389,30 +390,30 @@
   border-bottom: 1px solid var(--color-border);
 }
 
-:is(.inventory, .medicines) .item-list li:last-child {
+:is(.inventory, .medicines, .suppliers) .item-list li:last-child {
   padding-bottom: 0;
   border-bottom: 0;
 }
 
-:is(.inventory, .medicines) .item-list strong,
-:is(.inventory, .medicines) .item-list span,
-:is(.inventory, .medicines) .item-list a {
+:is(.inventory, .medicines, .suppliers) .item-list strong,
+:is(.inventory, .medicines, .suppliers) .item-list span,
+:is(.inventory, .medicines, .suppliers) .item-list a {
   display: block;
 }
 
-:is(.inventory, .medicines) .item-list__meta,
-:is(.inventory, .medicines) .section-link {
+:is(.inventory, .medicines, .suppliers) .item-list__meta,
+:is(.inventory, .medicines, .suppliers) .section-link {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
 
-:is(.inventory, .medicines) .section-link {
+:is(.inventory, .medicines, .suppliers) .section-link {
   margin-bottom: var(--space-3);
 }
 
-:is(.inventory, .medicines) .status-list {
+:is(.inventory, .medicines, .suppliers) .status-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -421,7 +422,7 @@
   list-style: none;
 }
 
-:is(.inventory, .medicines) .status-list__top {
+:is(.inventory, .medicines, .suppliers) .status-list__top {
   display: flex;
   justify-content: space-between;
   gap: var(--space-3);
@@ -429,56 +430,56 @@
   font-size: 0.875rem;
 }
 
-:is(.inventory, .medicines) .meter {
+:is(.inventory, .medicines, .suppliers) .meter {
   overflow: hidden;
   height: 0.45rem;
   border-radius: 999px;
   background: var(--color-border);
 }
 
-:is(.inventory, .medicines) .meter span {
+:is(.inventory, .medicines, .suppliers) .meter span {
   display: block;
   height: 100%;
   border-radius: inherit;
   background: var(--color-primary);
 }
 
-:is(.inventory, .medicines) .meter span[data-tone='warning'] {
+:is(.inventory, .medicines, .suppliers) .meter span[data-tone='warning'] {
   background: var(--color-warning);
 }
 
-:is(.inventory, .medicines) .meter span[data-tone='danger'] {
+:is(.inventory, .medicines, .suppliers) .meter span[data-tone='danger'] {
   background: var(--color-danger);
 }
 
-:is(.inventory, .medicines) .meter span[data-tone='success'] {
+:is(.inventory, .medicines, .suppliers) .meter span[data-tone='success'] {
   background: var(--color-success);
 }
 
-:is(.inventory, .medicines) .facts {
+:is(.inventory, .medicines, .suppliers) .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: var(--space-3);
   margin: 0 0 var(--space-4);
 }
 
-:is(.inventory, .medicines) .facts div {
+:is(.inventory, .medicines, .suppliers) .facts div {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
 }
 
-:is(.inventory, .medicines) .facts dt {
+:is(.inventory, .medicines, .suppliers) .facts dt {
   color: var(--color-muted);
   font-size: 0.75rem;
 }
 
-:is(.inventory, .medicines) .facts dd {
+:is(.inventory, .medicines, .suppliers) .facts dd {
   margin: 0;
   font-weight: 650;
 }
 
-:is(.inventory, .medicines) .banner {
+:is(.inventory, .medicines, .suppliers) .banner {
   align-items: flex-start;
   justify-content: space-between;
   margin: 0;
@@ -489,11 +490,11 @@
   font-weight: 650;
 }
 
-:is(.inventory, .medicines) .banner p {
+:is(.inventory, .medicines, .suppliers) .banner p {
   margin: 0;
 }
 
-:is(.inventory, .medicines) .banner button {
+:is(.inventory, .medicines, .suppliers) .banner button {
   border: 0;
   background: transparent;
   color: inherit;
@@ -502,12 +503,12 @@
   cursor: pointer;
 }
 
-:is(.inventory, .medicines) .banner--error {
+:is(.inventory, .medicines, .suppliers) .banner--error {
   background: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
   color: var(--color-danger);
 }
 
-:is(.inventory, .medicines) .modal-backdrop {
+:is(.inventory, .medicines, .suppliers) .modal-backdrop {
   position: fixed;
   z-index: 50;
   inset: 0;
@@ -517,7 +518,7 @@
   background: color-mix(in srgb, var(--color-muted) 42%, transparent);
 }
 
-:is(.inventory, .medicines) .modal {
+:is(.inventory, .medicines, .suppliers) .modal {
   display: flex;
   flex-direction: column;
   width: min(100%, 32rem);
@@ -527,16 +528,16 @@
   box-shadow: var(--shadow);
 }
 
-:is(.inventory, .medicines) .modal--wide {
+:is(.inventory, .medicines, .suppliers) .modal--wide {
   width: min(100%, 54rem);
 }
 
-:is(.inventory, .medicines) .modal__head,
-:is(.inventory, .medicines) .modal__body {
+:is(.inventory, .medicines, .suppliers) .modal__head,
+:is(.inventory, .medicines, .suppliers) .modal__body {
   padding: var(--space-4);
 }
 
-:is(.inventory, .medicines) .modal__head {
+:is(.inventory, .medicines, .suppliers) .modal__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -544,65 +545,65 @@
   padding-bottom: 0;
 }
 
-:is(.inventory, .medicines) .modal__head h2 {
+:is(.inventory, .medicines, .suppliers) .modal__head h2 {
   margin: 0;
   font-size: 1.05rem;
 }
 
-:is(.inventory, .medicines) .modal__body {
+:is(.inventory, .medicines, .suppliers) .modal__body {
   overflow: auto;
 }
 
-:is(.inventory, .medicines) .icon-button {
+:is(.inventory, .medicines, .suppliers) .icon-button {
   width: 2.25rem;
   height: 2.25rem;
   padding: 0;
 }
 
-:is(.inventory, .medicines) .icon-button svg {
+:is(.inventory, .medicines, .suppliers) .icon-button svg {
   width: 1.125rem;
   height: 1.125rem;
 }
 
-:is(.inventory, .medicines) .form-actions,
-:is(.inventory, .medicines) .modal__actions {
+:is(.inventory, .medicines, .suppliers) .form-actions,
+:is(.inventory, .medicines, .suppliers) .modal__actions {
   justify-content: flex-end;
 }
 
-:is(.inventory, .medicines) .form-stack {
+:is(.inventory, .medicines, .suppliers) .form-stack {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 
-:is(.inventory, .medicines) .data-table--catalog {
+:is(.inventory, .medicines, .suppliers) .data-table--catalog {
   min-width: 88rem;
 }
 
-.medicines .toolbar--search .field {
+:is(.medicines, .suppliers) .toolbar--search .field {
   flex: 0 1 22rem;
   width: 22rem;
   max-width: 100%;
 }
 
-.medicines .toolbar--filters {
+:is(.medicines, .suppliers) .toolbar--filters {
   display: grid;
   grid-template-columns: minmax(16rem, 1.6fr) repeat(3, minmax(10rem, 1fr));
   align-items: stretch;
 }
 
-.medicines .toolbar--filters .field,
-.medicines .toolbar--filters .field--select {
+:is(.medicines, .suppliers) .toolbar--filters .field,
+:is(.medicines, .suppliers) .toolbar--filters .field--select {
   min-width: 0;
   flex: none;
 }
 
-.medicines .actions-cell {
+:is(.medicines, .suppliers) .actions-cell {
   position: relative;
   width: 3.5rem;
 }
 
-.medicines .row-menu {
+:is(.medicines, .suppliers) .row-menu {
   position: fixed;
   z-index: 30;
   display: flex;
@@ -615,8 +616,8 @@
   box-shadow: var(--shadow);
 }
 
-.medicines .row-menu a,
-.medicines .row-menu button {
+:is(.medicines, .suppliers) .row-menu a,
+:is(.medicines, .suppliers) .row-menu button {
   display: block;
   width: 100%;
   padding: 0.45rem 0.65rem;
@@ -631,73 +632,73 @@
   cursor: pointer;
 }
 
-.medicines .row-menu a:hover,
-.medicines .row-menu button:hover {
+:is(.medicines, .suppliers) .row-menu a:hover,
+:is(.medicines, .suppliers) .row-menu button:hover {
   background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
   color: var(--color-primary-dark);
 }
 
-.medicines .row-menu .is-danger {
+:is(.medicines, .suppliers) .row-menu .is-danger {
   color: var(--color-danger);
 }
 
 @media (max-width: 1100px) {
-  .medicines .toolbar--filters {
+  :is(.medicines, .suppliers) .toolbar--filters {
     grid-template-columns: 1fr 1fr;
   }
 
-  .medicines .toolbar--filters .field:first-child {
+  :is(.medicines, .suppliers) .toolbar--filters .field:first-child {
     grid-column: 1 / -1;
   }
 }
 
-:is(.inventory, .medicines) .data-table .wrap {
+:is(.inventory, .medicines, .suppliers) .data-table .wrap {
   white-space: normal;
   min-width: 14rem;
 }
 
-:is(.inventory, .medicines) .row-actions {
+:is(.inventory, .medicines, .suppliers) .row-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
 }
 
-:is(.inventory, .medicines) .text-action--danger {
+:is(.inventory, .medicines, .suppliers) .text-action--danger {
   color: var(--color-danger);
 }
 
-:is(.inventory, .medicines) .btn-danger {
+:is(.inventory, .medicines, .suppliers) .btn-danger {
   background: var(--color-danger);
   color: var(--color-surface);
 }
 
-:is(.inventory, .medicines) .control input[type='file'] {
+:is(.inventory, .medicines, .suppliers) .control input[type='file'] {
   padding: 0.35rem 0;
   border: 0;
   box-shadow: none;
 }
 
 @media (min-width: 800px) {
-  :is(.inventory, .medicines) .form-grid {
+  :is(.inventory, .medicines, .suppliers) .form-grid {
     grid-template-columns: 1fr 1fr;
   }
 
-  :is(.inventory, .medicines) .span-2 {
+  :is(.inventory, .medicines, .suppliers) .span-2 {
     grid-column: 1 / -1;
   }
 }
 
 @media (min-width: 1100px) {
-  :is(.inventory, .medicines) .panel-grid--split {
+  :is(.inventory, .medicines, .suppliers) .panel-grid--split {
     grid-template-columns: 1fr 1fr;
     align-items: start;
   }
 }
 
 @media (max-width: 639px) {
-  :is(.inventory, .medicines) .item-list li,
-  :is(.inventory, .medicines) .status-list__top,
-  :is(.inventory, .medicines) .preview {
+  :is(.inventory, .medicines, .suppliers) .item-list li,
+  :is(.inventory, .medicines, .suppliers) .status-list__top,
+  :is(.inventory, .medicines, .suppliers) .preview {
     align-items: flex-start;
   }
 }

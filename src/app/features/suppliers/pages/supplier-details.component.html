@@ -1,0 +1,203 @@
+@if (suppliers.notice(); as note) {
+  <div class="banner" role="status">
+    <p>{{ note }}</p>
+    <button type="button" (click)="suppliers.clearNotice()">Dismiss</button>
+  </div>
+}
+@if (actionError(); as note) {
+  <div class="banner banner--error" role="alert">
+    <p>{{ note }}</p>
+    <button type="button" (click)="actionError.set(null)">Dismiss</button>
+  </div>
+}
+
+@if (supplier(); as item) {
+  <div class="form-actions">
+    <a class="btn btn-secondary" routerLink="/suppliers/list">Back to list</a>
+    <a class="btn btn-primary" [routerLink]="['/suppliers', item.id, 'edit']">Edit</a>
+    <button type="button" class="btn btn-secondary" (click)="askStatus()">
+      {{ item.status === 'Active' ? 'Deactivate' : 'Activate' }}
+    </button>
+  </div>
+
+  <app-section-card [title]="item.name" [subtitle]="item.code">
+    <dl class="facts">
+      <div>
+        <dt>Contact person</dt>
+        <dd>{{ item.contactPerson }}</dd>
+      </div>
+      <div>
+        <dt>Phone</dt>
+        <dd>{{ item.phone }}</dd>
+      </div>
+      <div>
+        <dt>Email</dt>
+        <dd>{{ item.email }}</dd>
+      </div>
+      <div>
+        <dt>Website</dt>
+        <dd>{{ item.website || '—' }}</dd>
+      </div>
+      <div>
+        <dt>GSTIN</dt>
+        <dd>{{ item.gstin || '—' }}</dd>
+      </div>
+      <div>
+        <dt>PAN</dt>
+        <dd>{{ item.pan || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Drug license number</dt>
+        <dd>{{ item.drugLicenseNumber || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Registration date</dt>
+        <dd>{{ formatDate(item.registeredAt) }}</dd>
+      </div>
+      <div>
+        <dt>Account status</dt>
+        <dd><app-status-badge [label]="item.status" [tone]="item.tone" /></dd>
+      </div>
+      <div>
+        <dt>Supplier type</dt>
+        <dd>{{ item.type }}</dd>
+      </div>
+    </dl>
+    <p>{{ formatAddress(item.address) }}</p>
+    <p>{{ item.description || 'No description.' }}</p>
+    @if (item.notes) {
+      <p class="muted">Notes: {{ item.notes }}</p>
+    }
+    @if (item.bank.bankName || item.bank.ifsc || item.bank.accountNumber) {
+      <p class="muted">
+        Bank: {{ item.bank.bankName || '—' }} · {{ item.bank.accountHolderName || '—' }} ·
+        {{ maskAccount(item.bank.accountNumber) }} · {{ item.bank.ifsc || '—' }}
+      </p>
+    }
+  </app-section-card>
+
+  @if (summary(); as totals) {
+    <app-section-card
+      title="Purchase summary"
+      subtitle="Read-only sample. Invoices and payments are managed later in Purchase and Payment Management."
+    >
+      <dl class="facts">
+        <div>
+          <dt>Total purchase invoices</dt>
+          <dd>{{ formatCount(totals.invoiceCount) }}</dd>
+        </div>
+        <div>
+          <dt>Total purchase amount</dt>
+          <dd>{{ formatInr(totals.totalPurchaseAmount) }}</dd>
+        </div>
+        <div>
+          <dt>Total paid amount</dt>
+          <dd>{{ formatInr(totals.totalPaidAmount) }}</dd>
+        </div>
+        <div>
+          <dt>Outstanding amount</dt>
+          <dd>{{ formatInr(totals.outstandingAmount) }}</dd>
+        </div>
+        <div>
+          <dt>Last purchase date</dt>
+          <dd>{{ totals.lastPurchaseDate ? formatDate(totals.lastPurchaseDate) : 'None' }}</dd>
+        </div>
+      </dl>
+    </app-section-card>
+  }
+
+  <app-section-card title="Recent purchase history" subtitle="Read-only. Not edited here.">
+    @if (purchaseHistory().length === 0) {
+      <p class="empty">No purchase invoices are recorded for this supplier.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table data-table--wide">
+          <thead>
+            <tr>
+              <th scope="col">Purchase Invoice Number</th>
+              <th scope="col">Purchase Date</th>
+              <th scope="col" class="num">Total Amount</th>
+              <th scope="col" class="num">Paid Amount</th>
+              <th scope="col" class="num">Outstanding Amount</th>
+              <th scope="col">Payment Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of purchaseHistory(); track row.id) {
+              <tr>
+                <th scope="row">{{ row.invoiceNumber }}</th>
+                <td>{{ formatDate(row.purchaseDate) }}</td>
+                <td class="num">{{ formatInr(row.totalAmount) }}</td>
+                <td class="num">{{ formatInr(row.paidAmount) }}</td>
+                <td class="num">{{ formatInr(row.outstandingAmount) }}</td>
+                <td>
+                  <app-status-badge [label]="row.paymentStatus" [tone]="paymentTone(row.paymentStatus)" />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </app-section-card>
+
+  <app-section-card title="Payment history" subtitle="Read-only. Not edited here.">
+    @if (paymentHistory().length === 0) {
+      <p class="empty">No payments are recorded for this supplier.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table data-table--wide">
+          <thead>
+            <tr>
+              <th scope="col">Payment Reference</th>
+              <th scope="col">Payment Date</th>
+              <th scope="col">Payment Method</th>
+              <th scope="col" class="num">Amount</th>
+              <th scope="col">Payment Status</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of paymentHistory(); track row.id) {
+              <tr>
+                <th scope="row">{{ row.reference }}</th>
+                <td>{{ formatDate(row.paymentDate) }}</td>
+                <td>{{ row.method }}</td>
+                <td class="num">{{ formatInr(row.amount) }}</td>
+                <td>
+                  <app-status-badge [label]="row.status" [tone]="paymentTone(row.status)" />
+                </td>
+                <td class="wrap">{{ row.notes || '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </app-section-card>
+} @else {
+  <app-section-card title="Supplier not found">
+    <p class="empty">This supplier is not in the register.</p>
+    <p class="section-link">
+      <a class="text-action" routerLink="/suppliers/list">Back to the list</a>
+    </p>
+  </app-section-card>
+}
+
+<app-supplier-dialog [open]="pending()" [title]="confirmTitle()" (closed)="closePending()">
+  @if (supplier(); as item) {
+    <p>
+      @if (item.status === 'Active') {
+        Deactivate {{ item.name }}? It stays in the register and drops out of active purchasing.
+      } @else {
+        Activate {{ item.name }}? It returns to the active register.
+      }
+    </p>
+    <div class="modal__actions">
+      <button type="button" class="btn btn-secondary" (click)="closePending()">Cancel</button>
+      <button type="button" class="btn btn-primary" (click)="confirmPending()">
+        {{ item.status === 'Active' ? 'Deactivate' : 'Activate' }}
+      </button>
+    </div>
+  }
+</app-supplier-dialog>

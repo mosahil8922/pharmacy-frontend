@@ -1,0 +1,27 @@
+@if (open()) {
+  <div class="modal-backdrop" (click)="closed.emit()">
+    <div
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="titleId"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal__head">
+        <h2 [id]="titleId">{{ title() }}</h2>
+        <button
+          #closeBtn
+          type="button"
+          class="icon-button"
+          (click)="closed.emit()"
+          aria-label="Close"
+        >
+          <svg lucideIcon="x"></svg>
+        </button>
+      </header>
+      <div class="modal__body">
+        <ng-content />
+      </div>
+    </div>
+  </div>
+}
