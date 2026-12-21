@@ -2,6 +2,7 @@ import { Component, HostListener, computed, inject, signal } from '@angular/core
 import { LucideDynamicIcon } from '@lucide/angular';
 
 import { SectionCard } from '../../../shared/components/section-card/section-card.component';
+import { SelectMenu } from '../../../shared/directives/select-menu.directive';
 import { StatusBadge } from '../../../shared/components/status-badge/status-badge.component';
 import { MedicineDialog } from '../medicine-dialog.component';
 import { MedicineCategoryService } from '../medicine-category.service';
@@ -22,7 +23,7 @@ import { RECORD_STATUSES, RecordStatus } from '../models/record-status.model';
 
 @Component({
   selector: 'app-medicine-categories',
-  imports: [LucideDynamicIcon, SectionCard, StatusBadge, MedicineDialog],
+  imports: [LucideDynamicIcon, SectionCard, StatusBadge, MedicineDialog, SelectMenu],
   templateUrl: './medicine-categories.component.html',
   host: { class: 'medicines-page' },
 })

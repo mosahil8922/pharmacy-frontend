@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 
 import { SectionCard } from '../../../shared/components/section-card/section-card.component';
+import { SelectMenu } from '../../../shared/directives/select-menu.directive';
 import { MedicineCategoryService } from '../medicine-category.service';
 import { MedicineCompanyService } from '../medicine-company.service';
 import {
@@ -22,7 +23,7 @@ import { RECORD_STATUSES } from '../models/record-status.model';
 
 @Component({
   selector: 'app-medicine-form',
-  imports: [RouterLink, SectionCard],
+  imports: [RouterLink, SectionCard, SelectMenu],
   templateUrl: './medicine-form.component.html',
   host: { class: 'medicines-page' },
 })
