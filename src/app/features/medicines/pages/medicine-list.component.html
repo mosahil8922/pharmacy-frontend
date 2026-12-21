@@ -1,0 +1,179 @@
+@if (medicines.notice(); as note) {
+  <div class="banner" role="status">
+    <p>{{ note }}</p>
+    <button type="button" (click)="medicines.clearNotice()">Dismiss</button>
+  </div>
+}
+@if (actionError(); as note) {
+  <div class="banner banner--error" role="alert">
+    <p>{{ note }}</p>
+    <button type="button" (click)="actionError.set(null)">Dismiss</button>
+  </div>
+}
+
+<app-section-card title="Medicine catalogue" [subtitle]="pager().label">
+  <a cardAction class="btn btn-primary" routerLink="/medicines/add">Add medicine</a>
+  <div class="toolbar toolbar--filters">
+    <label class="field">
+      <span class="visually-hidden">Search by name, generic name, or brand</span>
+      <svg lucideIcon="search"></svg>
+      <input
+        type="search"
+        placeholder="Search name, generic, or brand"
+        [value]="query()"
+        (input)="setQuery(formValue($event))"
+      />
+    </label>
+    <label class="field field--select">
+      <span class="visually-hidden">Filter by category</span>
+      <select [value]="categoryId()" (change)="setCategory(formValue($event))">
+        <option value="all">All categories</option>
+        @for (item of categoryOptions(); track item.id) {
+          <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+    </label>
+    <label class="field field--select">
+      <span class="visually-hidden">Filter by company</span>
+      <select [value]="companyId()" (change)="setCompany(formValue($event))">
+        <option value="all">All companies</option>
+        @for (item of companyOptions(); track item.id) {
+          <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+    </label>
+    <label class="field field--select">
+      <span class="visually-hidden">Filter by status</span>
+      <select [value]="status()" (change)="setStatus(formValue($event))">
+        <option value="all">All statuses</option>
+        @for (item of statuses; track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (pager().rows.length === 0) {
+    <p class="empty">No medicines match these filters.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table data-table--catalog">
+        <thead>
+          <tr>
+            @for (column of columns; track column.key) {
+              <th scope="col" [attr.aria-sort]="ariaSort(column.key)">
+                <button type="button" class="sort" (click)="sortBy(column.key)">
+                  {{ column.label }}
+                  @if (sortKey() === column.key) {
+                    <svg [lucideIcon]="sortDir() === 'asc' ? 'chevron-up' : 'chevron-down'"></svg>
+                  }
+                </button>
+              </th>
+            }
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of pager().rows; track item.id) {
+            <tr>
+              <th scope="row">{{ item.name }}</th>
+              <td>{{ item.genericName }}</td>
+              <td>{{ item.brandName || '—' }}</td>
+              <td>{{ item.categoryName }}</td>
+              <td>{{ item.companyName }}</td>
+              <td>{{ item.strength }}</td>
+              <td>{{ item.dosageForm }}</td>
+              <td>{{ item.unit }}</td>
+              <td>{{ item.barcode || '—' }}</td>
+              <td>
+                <app-status-badge [label]="item.prescriptionType" [tone]="item.prescriptionTone" />
+              </td>
+              <td>
+                <app-status-badge [label]="item.status" [tone]="item.tone" />
+              </td>
+              <td class="actions-cell">
+                <button
+                  type="button"
+                  class="icon-button"
+                  [attr.aria-expanded]="menuId() === item.id"
+                  aria-haspopup="menu"
+                  [attr.aria-label]="'Actions for ' + item.name"
+                  (click)="toggleMenu(item.id, $event, item.hasHistory)"
+                >
+                  <svg lucideIcon="more-horizontal"></svg>
+                </button>
+                @if (menuId() === item.id) {
+                  <div
+                    class="row-menu"
+                    role="menu"
+                    [style.top.px]="menuTop()"
+                    [style.left.px]="menuLeft()"
+                    (click)="$event.stopPropagation()"
+                  >
+                    <a role="menuitem" [routerLink]="['/medicines', item.id]">View</a>
+                    <a role="menuitem" [routerLink]="['/medicines', item.id, 'edit']">Edit</a>
+                    <button type="button" role="menuitem" (click)="askStatus(item)">
+                      {{ item.status === 'Active' ? 'Deactivate' : 'Activate' }}
+                    </button>
+                    @if (!item.hasHistory) {
+                      <button
+                        type="button"
+                        role="menuitem"
+                        class="is-danger"
+                        (click)="askDelete(item)"
+                      >
+                        Delete
+                      </button>
+                    }
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="pager">
+    <span>{{ pager().label }}</span>
+    <div class="pager__actions">
+      <button type="button" (click)="previousPage()" [disabled]="pager().current <= 1">
+        <svg lucideIcon="chevron-left"></svg>
+        <span>Previous</span>
+      </button>
+      <button type="button" (click)="nextPage()" [disabled]="pager().current >= pager().pageCount">
+        <span>Next</span>
+        <svg lucideIcon="chevron-right"></svg>
+      </button>
+    </div>
+  </div>
+</app-section-card>
+
+<app-medicine-dialog [open]="!!pending()" [title]="confirmTitle()" (closed)="closePending()">
+  @if (pending(); as choice) {
+    <p>
+      @if (choice.action === 'delete') {
+        Delete {{ choice.medicine.name }}? This removes it from the catalogue. Medicines with sales
+        or stock history cannot be deleted.
+      } @else if (choice.medicine.status === 'Active') {
+        Deactivate {{ choice.medicine.name }}? It stays in the register and drops out of active
+        selling.
+      } @else {
+        Activate {{ choice.medicine.name }}? It returns to the active catalogue.
+      }
+    </p>
+    <div class="modal__actions">
+      <button type="button" class="btn btn-secondary" (click)="closePending()">Cancel</button>
+      <button
+        type="button"
+        class="btn"
+        [class.btn-danger]="choice.action === 'delete'"
+        [class.btn-primary]="choice.action !== 'delete'"
+        (click)="confirmPending()"
+      >
+        {{ choice.action === 'delete' ? 'Delete' : confirmTitle() }}
+      </button>
+    </div>
+  }
+</app-medicine-dialog>

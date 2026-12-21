@@ -1,0 +1,196 @@
+@if (feedback(); as note) {
+  <div class="banner" role="status">
+    <p>{{ note }}</p>
+    <button type="button" (click)="feedback.set(null)">Dismiss</button>
+  </div>
+}
+
+<app-section-card title="Categories" [subtitle]="pager().label">
+  <button cardAction type="button" class="btn btn-primary" (click)="openCreate()">
+    Add category
+  </button>
+  <div class="toolbar toolbar--search">
+    <label class="field">
+      <span class="visually-hidden">Search categories</span>
+      <svg lucideIcon="search"></svg>
+      <input
+        type="search"
+        placeholder="Search category name or code"
+        [value]="query()"
+        (input)="setQuery(formValue($event))"
+      />
+    </label>
+  </div>
+
+  @if (pager().rows.length === 0) {
+    <p class="empty">No categories match this search.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Category name</th>
+            <th scope="col">Category code</th>
+            <th scope="col">Description</th>
+            <th scope="col">Medicines</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of pager().rows; track item.id) {
+            <tr>
+              <th scope="row">{{ item.name }}</th>
+              <td>{{ item.code }}</td>
+              <td class="wrap">{{ item.description || '—' }}</td>
+              <td class="num">{{ item.medicineCount }}</td>
+              <td>
+                <app-status-badge [label]="item.status" [tone]="statusTone(item.status)" />
+              </td>
+              <td class="actions-cell">
+                <button
+                  type="button"
+                  class="icon-button"
+                  [attr.aria-expanded]="menuId() === item.id"
+                  aria-haspopup="menu"
+                  [attr.aria-label]="'Actions for ' + item.name"
+                  (click)="toggleMenu(item.id, $event)"
+                >
+                  <svg lucideIcon="more-horizontal"></svg>
+                </button>
+                @if (menuId() === item.id) {
+                  <div
+                    class="row-menu"
+                    role="menu"
+                    [style.top.px]="menuTop()"
+                    [style.left.px]="menuLeft()"
+                    (click)="$event.stopPropagation()"
+                  >
+                    <button type="button" role="menuitem" (click)="viewCategory(item)">View</button>
+                    <button type="button" role="menuitem" (click)="editCategory(item)">Edit</button>
+                    <button type="button" role="menuitem" (click)="askStatus(item)">
+                      {{ item.status === 'Active' ? 'Deactivate' : 'Activate' }}
+                    </button>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="pager">
+    <span>{{ pager().label }}</span>
+    <div class="pager__actions">
+      <button type="button" (click)="previousPage()" [disabled]="pager().current <= 1">
+        <svg lucideIcon="chevron-left"></svg>
+        <span>Previous</span>
+      </button>
+      <button type="button" (click)="nextPage()" [disabled]="pager().current >= pager().pageCount">
+        <span>Next</span>
+        <svg lucideIcon="chevron-right"></svg>
+      </button>
+    </div>
+  </div>
+</app-section-card>
+
+<app-medicine-dialog
+  [open]="!!editingId()"
+  [title]="editingId() === 'new' ? 'Add category' : 'Edit category'"
+  (closed)="closeEditor()"
+>
+  @if (banner(); as note) {
+    <div class="banner banner--error" role="alert">
+      <p>{{ note }}</p>
+    </div>
+  }
+  <form class="form-grid" (submit)="save($event)" novalidate>
+    <label class="control" [class.is-invalid]="errors().name">
+      <span>Category name</span>
+      <input [value]="draft().name" (input)="patch('name', formValue($event))" />
+      @if (errors().name) {
+        <p class="field-error">{{ errors().name }}</p>
+      }
+    </label>
+    <label class="control" [class.is-invalid]="errors().code">
+      <span>Category code</span>
+      <input [value]="draft().code" (input)="patch('code', formValue($event))" autocomplete="off" />
+      @if (errors().code) {
+        <p class="field-error">{{ errors().code }}</p>
+      }
+    </label>
+    <label class="control span-2" [class.is-invalid]="errors().description">
+      <span>Description</span>
+      <textarea
+        [value]="draft().description"
+        (input)="patch('description', formValue($event))"
+      ></textarea>
+      @if (errors().description) {
+        <p class="field-error">{{ errors().description }}</p>
+      }
+    </label>
+    <label class="control" [class.is-invalid]="errors().status">
+      <span>Status</span>
+      <select (change)="patch('status', formValue($event))">
+        @for (item of statuses; track item) {
+          <option [value]="item" [selected]="draft().status === item">{{ item }}</option>
+        }
+      </select>
+      @if (errors().status) {
+        <p class="field-error">{{ errors().status }}</p>
+      }
+    </label>
+    <div class="modal__actions span-2">
+      <button type="button" class="btn btn-secondary" (click)="closeEditor()">Cancel</button>
+      <button type="submit" class="btn btn-primary">Save category</button>
+    </div>
+  </form>
+</app-medicine-dialog>
+
+<app-medicine-dialog [open]="!!viewing()" title="Category details" (closed)="viewing.set(null)">
+  @if (viewing(); as item) {
+    <dl class="facts">
+      <div>
+        <dt>Category name</dt>
+        <dd>{{ item.name }}</dd>
+      </div>
+      <div>
+        <dt>Category code</dt>
+        <dd>{{ item.code }}</dd>
+      </div>
+      <div>
+        <dt>Status</dt>
+        <dd><app-status-badge [label]="item.status" [tone]="statusTone(item.status)" /></dd>
+      </div>
+      <div>
+        <dt>Medicines</dt>
+        <dd>{{ viewingCount() }}</dd>
+      </div>
+    </dl>
+    <p>{{ item.description || 'No description.' }}</p>
+  }
+</app-medicine-dialog>
+
+<app-medicine-dialog
+  [open]="!!confirming()"
+  [title]="confirming()?.status === 'Active' ? 'Deactivate category' : 'Activate category'"
+  (closed)="confirming.set(null)"
+>
+  @if (confirming(); as item) {
+    <p>
+      @if (item.status === 'Active') {
+        Deactivate {{ item.name }}? Medicines already in this category stay assigned.
+      } @else {
+        Activate {{ item.name }}? It can be chosen on new medicines again.
+      }
+    </p>
+    <div class="modal__actions">
+      <button type="button" class="btn btn-secondary" (click)="confirming.set(null)">Cancel</button>
+      <button type="button" class="btn btn-primary" (click)="confirmStatus()">
+        {{ item.status === 'Active' ? 'Deactivate' : 'Activate' }}
+      </button>
+    </div>
+  }
+</app-medicine-dialog>

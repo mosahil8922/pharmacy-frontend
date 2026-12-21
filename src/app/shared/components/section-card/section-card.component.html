@@ -1,8 +1,11 @@
 <header class="section-card__header">
-  <h2>{{ title() }}</h2>
-  @if (subtitle()) {
-    <p>{{ subtitle() }}</p>
-  }
+  <div>
+    <h2>{{ title() }}</h2>
+    @if (subtitle()) {
+      <p>{{ subtitle() }}</p>
+    }
+  </div>
+  <ng-content select="[cardAction]" />
 </header>
 <div class="section-card__body">
   <ng-content />

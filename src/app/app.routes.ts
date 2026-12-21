@@ -8,6 +8,7 @@ import { NAV_ITEMS } from './core/navigation/nav-items';
 const featureLoaders: Record<string, () => Promise<Routes>> = {
   dashboard: () => import('./features/dashboard/dashboard.routes').then((m) => m.dashboardRoutes),
   inventory: () => import('./features/inventory/inventory.routes').then((m) => m.inventoryRoutes),
+  medicines: () => import('./features/medicines/medicines.routes').then((m) => m.medicinesRoutes),
 };
 
 function placeholderLoader(): Promise<Routes> {

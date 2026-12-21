@@ -1,0 +1,250 @@
+@if (feedback(); as note) {
+  <div class="banner" role="status">
+    <p>{{ note }}</p>
+    <button type="button" (click)="feedback.set(null)">Dismiss</button>
+  </div>
+}
+
+<app-section-card title="Companies / manufacturers" [subtitle]="pager().label">
+  <button cardAction type="button" class="btn btn-primary" (click)="openCreate()">
+    Add company
+  </button>
+  <div class="toolbar toolbar--search">
+    <label class="field">
+      <span class="visually-hidden">Search companies</span>
+      <svg lucideIcon="search"></svg>
+      <input
+        type="search"
+        placeholder="Search company, code, or contact"
+        [value]="query()"
+        (input)="setQuery(formValue($event))"
+      />
+    </label>
+  </div>
+
+  @if (pager().rows.length === 0) {
+    <p class="empty">No companies match this search.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table data-table--wide">
+        <thead>
+          <tr>
+            <th scope="col">Company name</th>
+            <th scope="col">Code</th>
+            <th scope="col">Contact person</th>
+            <th scope="col">Phone</th>
+            <th scope="col">Email</th>
+            <th scope="col">Medicines</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of pager().rows; track item.id) {
+            <tr>
+              <th scope="row">{{ item.name }}</th>
+              <td>{{ item.code }}</td>
+              <td>{{ item.contactPerson || '—' }}</td>
+              <td>{{ item.phone || '—' }}</td>
+              <td>{{ item.email || '—' }}</td>
+              <td class="num">{{ item.medicineCount }}</td>
+              <td>
+                <app-status-badge [label]="item.status" [tone]="statusTone(item.status)" />
+              </td>
+              <td class="actions-cell">
+                <button
+                  type="button"
+                  class="icon-button"
+                  [attr.aria-expanded]="menuId() === item.id"
+                  aria-haspopup="menu"
+                  [attr.aria-label]="'Actions for ' + item.name"
+                  (click)="toggleMenu(item.id, $event)"
+                >
+                  <svg lucideIcon="more-horizontal"></svg>
+                </button>
+                @if (menuId() === item.id) {
+                  <div
+                    class="row-menu"
+                    role="menu"
+                    [style.top.px]="menuTop()"
+                    [style.left.px]="menuLeft()"
+                    (click)="$event.stopPropagation()"
+                  >
+                    <button type="button" role="menuitem" (click)="viewCompany(item)">View</button>
+                    <button type="button" role="menuitem" (click)="editCompany(item)">Edit</button>
+                    <button type="button" role="menuitem" (click)="askStatus(item)">
+                      {{ item.status === 'Active' ? 'Deactivate' : 'Activate' }}
+                    </button>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="pager">
+    <span>{{ pager().label }}</span>
+    <div class="pager__actions">
+      <button type="button" (click)="previousPage()" [disabled]="pager().current <= 1">
+        <svg lucideIcon="chevron-left"></svg>
+        <span>Previous</span>
+      </button>
+      <button type="button" (click)="nextPage()" [disabled]="pager().current >= pager().pageCount">
+        <span>Next</span>
+        <svg lucideIcon="chevron-right"></svg>
+      </button>
+    </div>
+  </div>
+</app-section-card>
+
+<app-medicine-dialog
+  [open]="!!editingId()"
+  [wide]="true"
+  [title]="editingId() === 'new' ? 'Add company' : 'Edit company'"
+  (closed)="closeEditor()"
+>
+  @if (banner(); as note) {
+    <div class="banner banner--error" role="alert">
+      <p>{{ note }}</p>
+    </div>
+  }
+  <form class="form-grid" (submit)="save($event)" novalidate>
+    <label class="control" [class.is-invalid]="errors().name">
+      <span>Company name</span>
+      <input [value]="draft().name" (input)="patch('name', formValue($event))" />
+      @if (errors().name) {
+        <p class="field-error">{{ errors().name }}</p>
+      }
+    </label>
+    <label class="control" [class.is-invalid]="errors().code">
+      <span>Company code</span>
+      <input [value]="draft().code" (input)="patch('code', formValue($event))" autocomplete="off" />
+      @if (errors().code) {
+        <p class="field-error">{{ errors().code }}</p>
+      }
+    </label>
+    <label class="control" [class.is-invalid]="errors().contactPerson">
+      <span>Contact person</span>
+      <input [value]="draft().contactPerson" (input)="patch('contactPerson', formValue($event))" />
+      @if (errors().contactPerson) {
+        <p class="field-error">{{ errors().contactPerson }}</p>
+      }
+    </label>
+    <label class="control" [class.is-invalid]="errors().phone">
+      <span>Phone</span>
+      <input inputmode="tel" [value]="draft().phone" (input)="patch('phone', formValue($event))" />
+      @if (errors().phone) {
+        <p class="field-error">{{ errors().phone }}</p>
+      }
+    </label>
+    <label class="control" [class.is-invalid]="errors().email">
+      <span>Email</span>
+      <input type="email" [value]="draft().email" (input)="patch('email', formValue($event))" />
+      @if (errors().email) {
+        <p class="field-error">{{ errors().email }}</p>
+      }
+    </label>
+    <label class="control" [class.is-invalid]="errors().status">
+      <span>Status</span>
+      <select (change)="patch('status', formValue($event))">
+        @for (item of statuses; track item) {
+          <option [value]="item" [selected]="draft().status === item">{{ item }}</option>
+        }
+      </select>
+      @if (errors().status) {
+        <p class="field-error">{{ errors().status }}</p>
+      }
+    </label>
+    <label class="control span-2" [class.is-invalid]="errors().address">
+      <span>Address</span>
+      <input [value]="draft().address" (input)="patch('address', formValue($event))" />
+      @if (errors().address) {
+        <p class="field-error">{{ errors().address }}</p>
+      }
+    </label>
+    <label class="control span-2" [class.is-invalid]="errors().description">
+      <span>Description</span>
+      <textarea
+        [value]="draft().description"
+        (input)="patch('description', formValue($event))"
+      ></textarea>
+      @if (errors().description) {
+        <p class="field-error">{{ errors().description }}</p>
+      }
+    </label>
+    <div class="modal__actions span-2">
+      <button type="button" class="btn btn-secondary" (click)="closeEditor()">Cancel</button>
+      <button type="submit" class="btn btn-primary">Save company</button>
+    </div>
+  </form>
+</app-medicine-dialog>
+
+<app-medicine-dialog
+  [open]="!!viewing()"
+  [wide]="true"
+  title="Company details"
+  (closed)="viewing.set(null)"
+>
+  @if (viewing(); as item) {
+    <dl class="facts">
+      <div>
+        <dt>Company name</dt>
+        <dd>{{ item.name }}</dd>
+      </div>
+      <div>
+        <dt>Company code</dt>
+        <dd>{{ item.code }}</dd>
+      </div>
+      <div>
+        <dt>Contact person</dt>
+        <dd>{{ item.contactPerson || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Phone</dt>
+        <dd>{{ item.phone || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Email</dt>
+        <dd>{{ item.email || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Status</dt>
+        <dd><app-status-badge [label]="item.status" [tone]="statusTone(item.status)" /></dd>
+      </div>
+      <div>
+        <dt>Medicines</dt>
+        <dd>{{ viewingCount() }}</dd>
+      </div>
+      <div>
+        <dt>Address</dt>
+        <dd>{{ item.address || '—' }}</dd>
+      </div>
+    </dl>
+    <p>{{ item.description || 'No description.' }}</p>
+  }
+</app-medicine-dialog>
+
+<app-medicine-dialog
+  [open]="!!confirming()"
+  [title]="confirming()?.status === 'Active' ? 'Deactivate company' : 'Activate company'"
+  (closed)="confirming.set(null)"
+>
+  @if (confirming(); as item) {
+    <p>
+      @if (item.status === 'Active') {
+        Deactivate {{ item.name }}? Medicines already made by this company stay assigned.
+      } @else {
+        Activate {{ item.name }}? It can be chosen on new medicines again.
+      }
+    </p>
+    <div class="modal__actions">
+      <button type="button" class="btn btn-secondary" (click)="confirming.set(null)">Cancel</button>
+      <button type="button" class="btn btn-primary" (click)="confirmStatus()">
+        {{ item.status === 'Active' ? 'Deactivate' : 'Activate' }}
+      </button>
+    </div>
+  }
+</app-medicine-dialog>

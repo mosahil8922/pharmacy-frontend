@@ -23,6 +23,18 @@ export const NAV_ITEMS: readonly NavItem[] = [
     ],
   },
   {
+    label: 'Medicines',
+    path: 'medicines',
+    icon: 'pill',
+    summary: 'Catalogue, categories, and manufacturers.',
+    children: [
+      { label: 'Medicine Overview', path: '' },
+      { label: 'Medicine List', path: 'list' },
+      { label: 'Categories', path: 'categories' },
+      { label: 'Companies', path: 'companies' },
+    ],
+  },
+  {
     label: 'Sales',
     path: 'sales',
     icon: 'shopping-cart',
