@@ -1,0 +1,165 @@
+@if (medicines.notice(); as note) {
+  <div class="banner" role="status">
+    <p>{{ note }}</p>
+    <button type="button" (click)="medicines.clearNotice()">Dismiss</button>
+  </div>
+}
+@if (actionError(); as note) {
+  <div class="banner banner--error" role="alert">
+    <p>{{ note }}</p>
+    <button type="button" (click)="actionError.set(null)">Dismiss</button>
+  </div>
+}
+
+@if (medicine(); as item) {
+  <div class="form-actions">
+    <a class="btn btn-secondary" routerLink="/medicines/list">Back to list</a>
+    <a class="btn btn-primary" [routerLink]="['/medicines', item.id, 'edit']">Edit</a>
+    <button type="button" class="btn btn-secondary" (click)="ask('status')">
+      {{ item.status === 'Active' ? 'Deactivate' : 'Activate' }}
+    </button>
+    @if (!item.hasHistory) {
+      <button type="button" class="btn btn-danger" (click)="ask('delete')">Delete</button>
+    }
+  </div>
+
+  <app-section-card [title]="item.name" [subtitle]="item.genericName">
+    <dl class="facts">
+      <div>
+        <dt>Brand name</dt>
+        <dd>{{ item.brandName || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Medicine code</dt>
+        <dd>{{ item.code }}</dd>
+      </div>
+      <div>
+        <dt>Barcode</dt>
+        <dd>{{ item.barcode || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Category</dt>
+        <dd>{{ item.categoryName }}</dd>
+      </div>
+      <div>
+        <dt>Company</dt>
+        <dd>{{ item.companyName }}</dd>
+      </div>
+      <div>
+        <dt>Strength</dt>
+        <dd>{{ item.strength }}</dd>
+      </div>
+      <div>
+        <dt>Dosage form</dt>
+        <dd>{{ item.dosageForm }}</dd>
+      </div>
+      <div>
+        <dt>Composition</dt>
+        <dd>{{ item.composition || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Unit</dt>
+        <dd>{{ item.unit }}</dd>
+      </div>
+      <div>
+        <dt>Prescription classification</dt>
+        <dd>
+          <app-status-badge [label]="item.prescriptionType" [tone]="item.prescriptionTone" />
+        </dd>
+      </div>
+      <div>
+        <dt>Status</dt>
+        <dd><app-status-badge [label]="item.status" [tone]="item.tone" /></dd>
+      </div>
+      <div>
+        <dt>Created</dt>
+        <dd>{{ formatDate(item.createdAt) }}</dd>
+      </div>
+      <div>
+        <dt>Last updated</dt>
+        <dd>{{ formatDate(item.updatedAt) }}</dd>
+      </div>
+      <div>
+        <dt>Minimum stock level</dt>
+        <dd>{{ formatCount(item.minimumStock) }}</dd>
+      </div>
+      <div>
+        <dt>Maximum stock level</dt>
+        <dd>{{ formatCount(item.maximumStock) }}</dd>
+      </div>
+      <div>
+        <dt>Reorder level</dt>
+        <dd>{{ formatCount(item.reorderLevel) }}</dd>
+      </div>
+      <div>
+        <dt>Image</dt>
+        <dd>{{ item.imageName || 'No image' }}</dd>
+      </div>
+    </dl>
+    <p>{{ item.description || 'No description.' }}</p>
+    <p class="muted">Storage: {{ item.storageInstructions || 'Not recorded.' }}</p>
+    @if (item.notes) {
+      <p class="muted">Notes: {{ item.notes }}</p>
+    }
+    @if (item.hasHistory) {
+      <p class="muted">
+        This medicine has transaction history, so it can be deactivated but not deleted.
+      </p>
+    }
+  </app-section-card>
+
+  <app-section-card
+    title="Inventory summary"
+    subtitle="Read-only sample. Stock, batches, and expiry are managed in Inventory."
+  >
+    <dl class="facts">
+      <div>
+        <dt>Total available quantity</dt>
+        <dd>{{ formatCount(item.availableQuantity) }} {{ item.unit }}</dd>
+      </div>
+      <div>
+        <dt>Number of batches</dt>
+        <dd>{{ formatCount(item.batchCount) }}</dd>
+      </div>
+      <div>
+        <dt>Next expiry date</dt>
+        <dd>{{ item.nextExpiryDate ? formatDate(item.nextExpiryDate) : 'None' }}</dd>
+      </div>
+    </dl>
+  </app-section-card>
+} @else {
+  <app-section-card title="Medicine not found">
+    <p class="empty">This medicine is not in the catalogue.</p>
+    <p class="section-link">
+      <a class="text-action" routerLink="/medicines/list">Back to the list</a>
+    </p>
+  </app-section-card>
+}
+
+<app-medicine-dialog [open]="!!pending()" [title]="confirmTitle()" (closed)="closePending()">
+  @if (medicine(); as item) {
+    <p>
+      @if (pending() === 'delete') {
+        Delete {{ item.name }}? This removes it from the catalogue.
+      } @else if (item.status === 'Active') {
+        Deactivate {{ item.name }}? It stays in the register and drops out of active selling.
+      } @else {
+        Activate {{ item.name }}? It returns to the active catalogue.
+      }
+    </p>
+    <div class="modal__actions">
+      <button type="button" class="btn btn-secondary" (click)="closePending()">Cancel</button>
+      <button
+        type="button"
+        class="btn"
+        [class.btn-danger]="pending() === 'delete'"
+        [class.btn-primary]="pending() !== 'delete'"
+        (click)="confirmPending()"
+      >
+        {{
+          pending() === 'delete' ? 'Delete' : item.status === 'Active' ? 'Deactivate' : 'Activate'
+        }}
+      </button>
+    </div>
+  }
+</app-medicine-dialog>

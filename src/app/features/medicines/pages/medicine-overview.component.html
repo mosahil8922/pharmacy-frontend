@@ -1,0 +1,96 @@
+<div class="stat-grid">
+  @for (stat of stats(); track stat.id) {
+    <app-stat-card
+      [label]="stat.label"
+      [value]="stat.value"
+      [hint]="stat.hint"
+      [icon]="stat.icon"
+      [tone]="stat.tone"
+    />
+  }
+</div>
+
+<div class="panel-grid panel-grid--split">
+  <app-section-card title="Recently added medicines" subtitle="Newest catalogue records">
+    @if (medicines.overview().recentAdded.length === 0) {
+      <p class="empty">No medicines in the catalogue yet.</p>
+    } @else {
+      <ul class="item-list">
+        @for (item of medicines.overview().recentAdded; track item.id) {
+          <li>
+            <div>
+              <a class="text-action" [routerLink]="['/medicines', item.id]">{{ item.name }}</a>
+              <span>{{ item.categoryName }} · {{ formatDate(item.createdAt) }}</span>
+            </div>
+            <app-status-badge [label]="item.status" [tone]="item.tone" />
+          </li>
+        }
+      </ul>
+    }
+  </app-section-card>
+
+  <app-section-card title="Most frequently sold" subtitle="Sample counter sales this month">
+    @if (medicines.overview().topSold.length === 0) {
+      <p class="empty">No sale sample is recorded yet.</p>
+    } @else {
+      <ul class="item-list">
+        @for (row of medicines.overview().topSold; track row.medicine.id) {
+          <li>
+            <div>
+              <a class="text-action" [routerLink]="['/medicines', row.medicine.id]">{{
+                row.medicine.name
+              }}</a>
+              <span
+                >{{ row.medicine.brandName || 'No brand' }} · {{ row.medicine.companyName }}</span
+              >
+            </div>
+            <span>{{ formatCount(row.unitsSold) }} units</span>
+          </li>
+        }
+      </ul>
+    }
+  </app-section-card>
+</div>
+
+<div class="panel-grid panel-grid--split">
+  <app-section-card title="Category distribution" subtitle="Share of the catalogue">
+    @if (medicines.overview().total === 0) {
+      <p class="empty">Add a medicine to see the distribution.</p>
+    } @else {
+      <ul class="status-list">
+        @for (row of medicines.overview().categoryDistribution; track row.id) {
+          <li>
+            <div class="status-list__top">
+              <span>{{ row.name }}</span>
+              <strong>{{ formatCount(row.count) }} · {{ row.percent }}%</strong>
+            </div>
+            <div class="meter">
+              <span [style.width.%]="row.percent"></span>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </app-section-card>
+
+  <app-section-card title="Recently updated medicines" subtitle="Latest catalogue edits">
+    @if (medicines.overview().recentUpdated.length === 0) {
+      <p class="empty">No medicines have been updated.</p>
+    } @else {
+      <p class="section-link">
+        <a class="text-action" routerLink="/medicines/list">View all</a>
+      </p>
+      <ul class="item-list">
+        @for (item of medicines.overview().recentUpdated; track item.id) {
+          <li>
+            <div>
+              <a class="text-action" [routerLink]="['/medicines', item.id]">{{ item.name }}</a>
+              <span>{{ item.companyName }} · {{ formatDate(item.updatedAt) }}</span>
+            </div>
+            <app-status-badge [label]="item.prescriptionType" [tone]="item.prescriptionTone" />
+          </li>
+        }
+      </ul>
+    }
+  </app-section-card>
+</div>

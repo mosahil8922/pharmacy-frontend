@@ -1,0 +1,293 @@
+@if (missing()) {
+  <app-section-card title="Medicine not found" subtitle="It may have been deleted">
+    <p class="empty">This medicine is not in the catalogue.</p>
+    <p class="section-link">
+      <a class="text-action" routerLink="/medicines/list">Back to the list</a>
+    </p>
+  </app-section-card>
+} @else if (formKey()) {
+  @if (banner(); as note) {
+    <div class="banner banner--error" role="alert">
+      <p>{{ note }}</p>
+    </div>
+  }
+
+  <form class="form-stack" (submit)="save($event)" novalidate>
+    <app-section-card title="Basic information" subtitle="How the medicine is named and coded">
+      <div class="form-grid">
+        <label class="control" [class.is-invalid]="errors().name">
+          <span>Medicine name</span>
+          <input
+            [value]="draft().name"
+            (input)="patch('name', formValue($event))"
+            [attr.aria-invalid]="errors().name ? true : null"
+            autocomplete="off"
+          />
+          @if (errors().name) {
+            <p class="field-error">{{ errors().name }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().genericName">
+          <span>Generic name</span>
+          <input
+            [value]="draft().genericName"
+            (input)="patch('genericName', formValue($event))"
+            [attr.aria-invalid]="errors().genericName ? true : null"
+          />
+          @if (errors().genericName) {
+            <p class="field-error">{{ errors().genericName }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().brandName">
+          <span>Brand name</span>
+          <input [value]="draft().brandName" (input)="patch('brandName', formValue($event))" />
+          @if (errors().brandName) {
+            <p class="field-error">{{ errors().brandName }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().code">
+          <span>Medicine code</span>
+          <input
+            [value]="draft().code"
+            (input)="patch('code', formValue($event))"
+            [attr.aria-invalid]="errors().code ? true : null"
+            autocomplete="off"
+          />
+          @if (errors().code) {
+            <p class="field-error">{{ errors().code }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().barcode">
+          <span>Barcode</span>
+          <input
+            inputmode="numeric"
+            [value]="draft().barcode"
+            (input)="patch('barcode', formValue($event))"
+            [attr.aria-invalid]="errors().barcode ? true : null"
+            autocomplete="off"
+          />
+          @if (errors().barcode) {
+            <p class="field-error">{{ errors().barcode }}</p>
+          }
+        </label>
+        <label class="control span-2" [class.is-invalid]="errors().description">
+          <span>Description</span>
+          <textarea
+            [value]="draft().description"
+            (input)="patch('description', formValue($event))"
+          ></textarea>
+          @if (errors().description) {
+            <p class="field-error">{{ errors().description }}</p>
+          }
+        </label>
+      </div>
+    </app-section-card>
+
+    <app-section-card title="Classification" subtitle="One category and one manufacturer">
+      <div class="form-grid">
+        <label class="control" [class.is-invalid]="errors().categoryId">
+          <span>Category</span>
+          <select
+            (change)="patch('categoryId', formValue($event))"
+            [attr.aria-invalid]="errors().categoryId ? true : null"
+          >
+            <option value="" [selected]="draft().categoryId === ''">Select a category</option>
+            @for (item of categoryOptions(); track item.id) {
+              <option [value]="item.id" [selected]="draft().categoryId === item.id">
+                {{ item.name }}{{ item.status === 'Inactive' ? ' (inactive)' : '' }}
+              </option>
+            }
+          </select>
+          @if (errors().categoryId) {
+            <p class="field-error">{{ errors().categoryId }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().companyId">
+          <span>Company / manufacturer</span>
+          <select
+            (change)="patch('companyId', formValue($event))"
+            [attr.aria-invalid]="errors().companyId ? true : null"
+          >
+            <option value="" [selected]="draft().companyId === ''">Select a company</option>
+            @for (item of companyOptions(); track item.id) {
+              <option [value]="item.id" [selected]="draft().companyId === item.id">
+                {{ item.name }}{{ item.status === 'Inactive' ? ' (inactive)' : '' }}
+              </option>
+            }
+          </select>
+          @if (errors().companyId) {
+            <p class="field-error">{{ errors().companyId }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().dosageForm">
+          <span>Dosage form</span>
+          <select
+            (change)="patch('dosageForm', formValue($event))"
+            [attr.aria-invalid]="errors().dosageForm ? true : null"
+          >
+            <option value="" [selected]="draft().dosageForm === ''">Select a dosage form</option>
+            @for (item of dosageForms; track item) {
+              <option [value]="item" [selected]="draft().dosageForm === item">{{ item }}</option>
+            }
+          </select>
+          @if (errors().dosageForm) {
+            <p class="field-error">{{ errors().dosageForm }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().strength">
+          <span>Medicine strength</span>
+          <input [value]="draft().strength" (input)="patch('strength', formValue($event))" />
+          @if (errors().strength) {
+            <p class="field-error">{{ errors().strength }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().composition">
+          <span>Composition</span>
+          <input [value]="draft().composition" (input)="patch('composition', formValue($event))" />
+          @if (errors().composition) {
+            <p class="field-error">{{ errors().composition }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().unit">
+          <span>Unit of measurement</span>
+          <select
+            (change)="patch('unit', formValue($event))"
+            [attr.aria-invalid]="errors().unit ? true : null"
+          >
+            <option value="" [selected]="draft().unit === ''">Select a unit</option>
+            @for (item of units; track item) {
+              <option [value]="item" [selected]="draft().unit === item">{{ item }}</option>
+            }
+          </select>
+          @if (errors().unit) {
+            <p class="field-error">{{ errors().unit }}</p>
+          }
+        </label>
+      </div>
+    </app-section-card>
+
+    <app-section-card
+      title="Medicine details"
+      subtitle="Catalogue levels only. Batches, expiry, and live stock stay in Inventory."
+    >
+      <div class="form-grid">
+        <label class="control" [class.is-invalid]="errors().prescriptionType">
+          <span>Prescription classification</span>
+          <select
+            (change)="patch('prescriptionType', formValue($event))"
+            [attr.aria-invalid]="errors().prescriptionType ? true : null"
+          >
+            <option value="" [selected]="draft().prescriptionType === ''">
+              Select a classification
+            </option>
+            @for (item of prescriptionTypes; track item) {
+              <option [value]="item" [selected]="draft().prescriptionType === item">
+                {{ item }}
+              </option>
+            }
+          </select>
+          @if (errors().prescriptionType) {
+            <p class="field-error">{{ errors().prescriptionType }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().status">
+          <span>Status</span>
+          <select
+            (change)="patch('status', formValue($event))"
+            [attr.aria-invalid]="errors().status ? true : null"
+          >
+            @for (item of statuses; track item) {
+              <option [value]="item" [selected]="draft().status === item">{{ item }}</option>
+            }
+          </select>
+          @if (errors().status) {
+            <p class="field-error">{{ errors().status }}</p>
+          }
+        </label>
+        <label class="control span-2" [class.is-invalid]="errors().storageInstructions">
+          <span>Storage instructions</span>
+          <textarea
+            [value]="draft().storageInstructions"
+            (input)="patch('storageInstructions', formValue($event))"
+          ></textarea>
+          @if (errors().storageInstructions) {
+            <p class="field-error">{{ errors().storageInstructions }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().minimumStock">
+          <span>Minimum stock level</span>
+          <input
+            inputmode="numeric"
+            [value]="draft().minimumStock"
+            (input)="patch('minimumStock', formValue($event))"
+          />
+          @if (errors().minimumStock) {
+            <p class="field-error">{{ errors().minimumStock }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().maximumStock">
+          <span>Maximum stock level</span>
+          <input
+            inputmode="numeric"
+            [value]="draft().maximumStock"
+            (input)="patch('maximumStock', formValue($event))"
+          />
+          @if (errors().maximumStock) {
+            <p class="field-error">{{ errors().maximumStock }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().reorderLevel">
+          <span>Reorder level</span>
+          <input
+            inputmode="numeric"
+            [value]="draft().reorderLevel"
+            (input)="patch('reorderLevel', formValue($event))"
+          />
+          @if (errors().reorderLevel) {
+            <p class="field-error">{{ errors().reorderLevel }}</p>
+          }
+        </label>
+      </div>
+    </app-section-card>
+
+    <app-section-card title="Additional information">
+      <div class="form-grid">
+        <label class="control" [class.is-invalid]="errors().imageName">
+          <span>Medicine image (optional)</span>
+          <input
+            #imageInput
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            (change)="setImage($event)"
+          />
+          @if (draft().imageName) {
+            <span class="muted">Selected: {{ draft().imageName }}</span>
+          }
+          @if (errors().imageName) {
+            <p class="field-error">{{ errors().imageName }}</p>
+          }
+        </label>
+        @if (draft().imageName) {
+          <div class="control">
+            <span class="visually-hidden">Remove image</span>
+            <button type="button" class="btn btn-secondary" (click)="clearImage()">
+              Remove image
+            </button>
+          </div>
+        }
+        <label class="control span-2" [class.is-invalid]="errors().notes">
+          <span>Notes</span>
+          <textarea [value]="draft().notes" (input)="patch('notes', formValue($event))"></textarea>
+          @if (errors().notes) {
+            <p class="field-error">{{ errors().notes }}</p>
+          }
+        </label>
+      </div>
+    </app-section-card>
+
+    <div class="form-actions">
+      <a class="btn btn-secondary" [routerLink]="cancelLink()">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save medicine</button>
+    </div>
+  </form>
+}
