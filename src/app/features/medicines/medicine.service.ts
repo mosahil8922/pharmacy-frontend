@@ -25,13 +25,6 @@ import { Medicine, MedicineInventorySnapshot, MedicineSaleRank } from './models/
 import { RecordStatus } from './models/record-status.model';
 import { StatusTone } from '../../shared/models/status-tone';
 
-export interface CategorySlice {
-  id: string;
-  name: string;
-  count: number;
-  percent: number;
-}
-
 export interface MedicineOverview {
   total: number;
   active: number;
@@ -40,9 +33,7 @@ export interface MedicineOverview {
   companies: number;
   prescription: number;
   recentAdded: readonly MedicineView[];
-  recentUpdated: readonly MedicineView[];
   topSold: readonly { medicine: MedicineView; unitsSold: number }[];
-  categoryDistribution: readonly CategorySlice[];
 }
 
 export type MedicineSaveResult =
@@ -88,11 +79,7 @@ export class MedicineService {
       recentAdded: [...views]
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.name.localeCompare(b.name))
         .slice(0, 5),
-      recentUpdated: [...views]
-        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.name.localeCompare(b.name))
-        .slice(0, 5),
       topSold: topSold(views, this.sales(), 5),
-      categoryDistribution: this.categorySlices(views),
     };
   });
 
@@ -168,21 +155,5 @@ export class MedicineService {
 
   toneFor(status: RecordStatus): StatusTone {
     return statusTone(status);
-  }
-
-  private categorySlices(views: readonly MedicineView[]): CategorySlice[] {
-    const total = views.length;
-    return this.categories
-      .records()
-      .map((category) => {
-        const count = views.filter((medicine) => medicine.categoryId === category.id).length;
-        return {
-          id: category.id,
-          name: category.name,
-          count,
-          percent: total === 0 ? 0 : Math.round((count / total) * 100),
-        };
-      })
-      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'en'));
   }
 }

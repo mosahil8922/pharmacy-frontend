@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { LucideDynamicIcon } from '@lucide/angular';
 
 import { SectionCard } from '../../shared/components/section-card/section-card.component';
+import { SelectMenu } from '../../shared/directives/select-menu.directive';
 import { StatCard } from '../../shared/components/stat-card/stat-card.component';
 import { StatusBadge } from '../../shared/components/status-badge/status-badge.component';
 import { DashboardSale } from './dashboard.model';
@@ -10,7 +11,7 @@ import { DashboardService } from './dashboard.service';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [LucideDynamicIcon, StatCard, SectionCard, StatusBadge],
+  imports: [LucideDynamicIcon, StatCard, SectionCard, StatusBadge, SelectMenu],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })

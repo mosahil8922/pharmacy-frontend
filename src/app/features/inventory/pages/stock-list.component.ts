@@ -5,6 +5,7 @@ import { LucideDynamicIcon } from '@lucide/angular';
 import { map } from 'rxjs';
 
 import { SectionCard } from '../../../shared/components/section-card/section-card.component';
+import { SelectMenu } from '../../../shared/directives/select-menu.directive';
 import { StatusBadge } from '../../../shared/components/status-badge/status-badge.component';
 import { InventoryDialog } from '../inventory-dialog.component';
 import {
@@ -30,7 +31,7 @@ const STATUS_RANK: Record<StockStatus, number> = {
 
 @Component({
   selector: 'app-stock-list',
-  imports: [RouterLink, LucideDynamicIcon, SectionCard, StatusBadge, InventoryDialog],
+  imports: [RouterLink, LucideDynamicIcon, SectionCard, StatusBadge, InventoryDialog, SelectMenu],
   templateUrl: './stock-list.component.html',
   host: { class: 'inventory-page' },
 })

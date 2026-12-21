@@ -5,6 +5,7 @@ import { LucideDynamicIcon } from '@lucide/angular';
 import { map } from 'rxjs';
 
 import { SectionCard } from '../../../shared/components/section-card/section-card.component';
+import { SelectMenu } from '../../../shared/directives/select-menu.directive';
 import { StatusBadge } from '../../../shared/components/status-badge/status-badge.component';
 import { InventoryDialog } from '../inventory-dialog.component';
 import { formatCount, formatDisplayDate, formatInr, formValue } from '../inventory.logic';
@@ -13,7 +14,7 @@ import { InventoryService } from '../inventory.service';
 
 @Component({
   selector: 'app-batch-management',
-  imports: [LucideDynamicIcon, SectionCard, StatusBadge, InventoryDialog],
+  imports: [LucideDynamicIcon, SectionCard, StatusBadge, InventoryDialog, SelectMenu],
   templateUrl: './batch-management.component.html',
   host: { class: 'inventory-page' },
 })

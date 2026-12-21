@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { LucideDynamicIcon } from '@lucide/angular';
 
 import { SectionCard } from '../../../shared/components/section-card/section-card.component';
+import { SelectMenu } from '../../../shared/directives/select-menu.directive';
 import { StatusBadge } from '../../../shared/components/status-badge/status-badge.component';
 import {
   INVENTORY_PAGE_SIZE,
@@ -15,7 +16,7 @@ import { InventoryService } from '../inventory.service';
 
 @Component({
   selector: 'app-stock-movements',
-  imports: [LucideDynamicIcon, SectionCard, StatusBadge],
+  imports: [LucideDynamicIcon, SectionCard, StatusBadge, SelectMenu],
   templateUrl: './stock-movements.component.html',
   host: { class: 'inventory-page' },
 })

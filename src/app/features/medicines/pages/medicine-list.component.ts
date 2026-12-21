@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 
 import { SectionCard } from '../../../shared/components/section-card/section-card.component';
+import { SelectMenu } from '../../../shared/directives/select-menu.directive';
 import { StatusBadge } from '../../../shared/components/status-badge/status-badge.component';
 import { MedicineDialog } from '../medicine-dialog.component';
 import { MedicineCategoryService } from '../medicine-category.service';
@@ -33,7 +34,7 @@ const STATUS_RANK: Record<RecordStatus, number> = { Active: 0, Inactive: 1 };
 
 @Component({
   selector: 'app-medicine-list',
-  imports: [RouterLink, LucideDynamicIcon, SectionCard, StatusBadge, MedicineDialog],
+  imports: [RouterLink, LucideDynamicIcon, SectionCard, StatusBadge, MedicineDialog, SelectMenu],
   templateUrl: './medicine-list.component.html',
   host: { class: 'medicines-page' },
 })

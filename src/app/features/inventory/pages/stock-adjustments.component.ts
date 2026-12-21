@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 
 import { SectionCard } from '../../../shared/components/section-card/section-card.component';
+import { SelectMenu } from '../../../shared/directives/select-menu.directive';
 import { InventoryDialog } from '../inventory-dialog.component';
 import {
   AdjustmentDraft,
@@ -26,7 +27,7 @@ interface Feedback {
 
 @Component({
   selector: 'app-stock-adjustments',
-  imports: [SectionCard, InventoryDialog],
+  imports: [SectionCard, InventoryDialog, SelectMenu],
   templateUrl: './stock-adjustments.component.html',
   host: { class: 'inventory-page' },
 })

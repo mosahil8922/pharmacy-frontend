@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 
 import { SectionCard } from '../../../shared/components/section-card/section-card.component';
+import { SelectMenu } from '../../../shared/directives/select-menu.directive';
 import { StatusBadge } from '../../../shared/components/status-badge/status-badge.component';
 import {
   BatchView,
@@ -49,7 +50,7 @@ const SECTIONS: readonly {
 
 @Component({
   selector: 'app-expiry-management',
-  imports: [RouterLink, LucideDynamicIcon, SectionCard, StatusBadge],
+  imports: [RouterLink, LucideDynamicIcon, SectionCard, StatusBadge, SelectMenu],
   templateUrl: './expiry-management.component.html',
   host: { class: 'inventory-page' },
 })
