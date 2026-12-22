@@ -24,6 +24,7 @@ import { SupplierPurchaseHistory } from './models/supplier-purchase-history.mode
 import { SupplierPurchaseSummary } from './models/supplier-purchase-summary.model';
 import { SupplierStatus } from './models/supplier-status.model';
 import { StatusTone } from '../../shared/models/status-tone';
+import { ToastService } from '../../shared/services/toast.service';
 
 export interface SupplierOverview {
   total: number;
@@ -48,11 +49,11 @@ export type SupplierActionResult = { ok: true; name: string } | { ok: false; mes
 export class SupplierService {
   private readonly purchases = inject(SupplierPurchaseService);
   private readonly payments = inject(SupplierPaymentService);
+  private readonly toasts = inject(ToastService);
 
   // shortcut: in-memory signal, replace with HttpClient when the supplier API exists.
   private readonly rows = signal<Supplier[]>(structuredClone(suppliers) as Supplier[]);
 
-  readonly notice = signal<string | null>(null);
   readonly records = this.rows.asReadonly();
 
   readonly views = computed(() =>
@@ -128,7 +129,7 @@ export class SupplierService {
         ? current.map((row) => (row.id === supplier.id ? supplier : row))
         : [supplier, ...current],
     );
-    this.notice.set(`Saved ${supplier.name}.`);
+    this.toasts.success(`Saved ${supplier.name}.`);
     return { ok: true, supplier };
   }
 
@@ -144,12 +145,8 @@ export class SupplierService {
       );
     }
     const verb = status === 'Active' ? 'Activated' : 'Deactivated';
-    this.notice.set(`${verb} ${existing.name}.`);
+    this.toasts.success(`${verb} ${existing.name}.`);
     return { ok: true, name: existing.name };
-  }
-
-  clearNotice(): void {
-    this.notice.set(null);
   }
 
   toneFor(status: SupplierStatus): StatusTone {

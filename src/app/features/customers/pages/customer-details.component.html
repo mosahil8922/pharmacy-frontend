@@ -1,0 +1,171 @@
+@if (customer(); as item) {
+  <div class="detail-actions">
+    <a class="btn btn-secondary" routerLink="/customers/list">
+      <svg lucideIcon="arrow-left" aria-hidden="true"></svg>
+      Back to list
+    </a>
+    <div class="detail-actions__main">
+      <a class="btn btn-primary" [routerLink]="['/customers', item.id, 'edit']">
+        <svg lucideIcon="pencil" aria-hidden="true"></svg>
+        Edit
+      </a>
+      @if (item.status === 'Active') {
+        <button type="button" class="btn btn-secondary" (click)="askStatus()">
+          <svg lucideIcon="ban" aria-hidden="true"></svg>
+          Deactivate
+        </button>
+      } @else {
+        <button type="button" class="btn btn-secondary" (click)="askStatus()">
+          <svg lucideIcon="circle-check" aria-hidden="true"></svg>
+          Activate
+        </button>
+      }
+    </div>
+  </div>
+
+  <app-section-card [title]="item.name" [subtitle]="item.id">
+    <dl class="facts">
+      <div>
+        <dt>Phone</dt>
+        <dd>{{ item.phone }}</dd>
+      </div>
+      <div>
+        <dt>Alternate phone</dt>
+        <dd>{{ item.alternatePhone || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Email</dt>
+        <dd>{{ item.email || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Date of birth</dt>
+        <dd>{{ item.dateOfBirth ? formatDate(item.dateOfBirth) : '—' }}</dd>
+      </div>
+      <div>
+        <dt>Gender</dt>
+        <dd>{{ item.gender || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Customer type</dt>
+        <dd>{{ item.type }}</dd>
+      </div>
+      <div>
+        <dt>Account status</dt>
+        <dd><app-status-badge [label]="item.status" [tone]="item.tone" /></dd>
+      </div>
+      <div>
+        <dt>Registered</dt>
+        <dd>{{ formatDate(item.registeredAt) }}</dd>
+      </div>
+    </dl>
+    <p>{{ formatAddress(item.address) || 'No address recorded.' }}</p>
+    @if (!canSelectForSale(item)) {
+      <p class="muted">This customer is inactive and cannot be selected for new sales.</p>
+    }
+    @if (item.notes) {
+      <p class="muted">Notes: {{ item.notes }}</p>
+    } @else {
+      <p class="muted">No notes.</p>
+    }
+  </app-section-card>
+
+  <app-section-card
+    title="Purchase summary"
+    subtitle="Read-only sample. Sales and billing are managed later in POS & Sales Billing."
+  >
+    <dl class="facts">
+      <div>
+        <dt>Total purchases</dt>
+        <dd>{{ formatCount(item.purchaseCount) }}</dd>
+      </div>
+      <div>
+        <dt>Total amount spent</dt>
+        <dd>{{ formatInr(item.totalSpent) }}</dd>
+      </div>
+      <div>
+        <dt>Last purchase date</dt>
+        <dd>{{ item.lastPurchaseDate ? formatDate(item.lastPurchaseDate) : 'None' }}</dd>
+      </div>
+    </dl>
+  </app-section-card>
+
+  <app-section-card title="Purchase history" subtitle="Read-only. Not edited here.">
+    <div class="toolbar toolbar--filters">
+      <label class="field">
+        <span class="visually-hidden">Search by invoice number</span>
+        <input
+          type="search"
+          placeholder="Search invoice number"
+          [value]="historyQuery()"
+          (input)="setHistoryQuery(formValue($event))"
+        />
+      </label>
+      <label class="field">
+        <span class="visually-hidden">From date</span>
+        <input type="date" [value]="fromDate()" (input)="setFromDate(formValue($event))" />
+      </label>
+      <label class="field">
+        <span class="visually-hidden">To date</span>
+        <input type="date" [value]="toDate()" (input)="setToDate(formValue($event))" />
+      </label>
+    </div>
+    @if (purchaseHistory().length === 0) {
+      <p class="empty">No purchase invoices match these filters.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table data-table--wide">
+          <thead>
+            <tr>
+              <th scope="col">Invoice Number</th>
+              <th scope="col">Purchase Date</th>
+              <th scope="col" class="num">Total Amount</th>
+              <th scope="col">Payment Status</th>
+              <th scope="col">Order Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of purchaseHistory(); track row.id) {
+              <tr>
+                <th scope="row">{{ row.invoiceNumber }}</th>
+                <td>{{ formatDate(row.purchaseDate) }}</td>
+                <td class="num">{{ formatInr(row.totalAmount) }}</td>
+                <td>
+                  <app-status-badge [label]="row.paymentStatus" [tone]="paymentTone(row.paymentStatus)" />
+                </td>
+                <td>
+                  <app-status-badge [label]="row.orderStatus" [tone]="orderTone(row.orderStatus)" />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </app-section-card>
+} @else {
+  <app-section-card title="Customer not found">
+    <p class="empty">This customer is not in the register.</p>
+    <p class="section-link">
+      <a class="text-action" routerLink="/customers/list">Back to the list</a>
+    </p>
+  </app-section-card>
+}
+
+<app-customer-dialog [open]="pending()" [title]="confirmTitle()" (closed)="closePending()">
+  @if (customer(); as item) {
+    <p>
+      @if (item.status === 'Active') {
+        Deactivate {{ item.name }}? The record stays in the register and cannot be selected for new
+        sales.
+      } @else {
+        Activate {{ item.name }}? The customer returns to the active register.
+      }
+    </p>
+    <div class="modal__actions">
+      <button type="button" class="btn btn-secondary" (click)="closePending()">Cancel</button>
+      <button type="button" class="btn btn-primary" (click)="confirmPending()">
+        {{ item.status === 'Active' ? 'Deactivate' : 'Activate' }}
+      </button>
+    </div>
+  }
+</app-customer-dialog>

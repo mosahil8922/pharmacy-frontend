@@ -6,12 +6,6 @@
     </p>
   </app-section-card>
 } @else if (formKey()) {
-  @if (banner(); as note) {
-    <div class="banner banner--error" role="alert">
-      <p>{{ note }}</p>
-    </div>
-  }
-
   <form class="form-stack" (submit)="save($event)" novalidate>
     <app-section-card title="Basic information" subtitle="How the medicine is named and coded">
       <div class="form-grid">

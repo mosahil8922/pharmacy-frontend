@@ -16,6 +16,7 @@ import {
   hasErrors,
 } from '../medicine.logic';
 import { MedicineService } from '../medicine.service';
+import { ToastService } from '../../../shared/services/toast.service';
 import { DOSAGE_FORMS } from '../models/dosage-form.model';
 import { MEDICINE_UNITS } from '../models/medicine-unit.model';
 import { PRESCRIPTION_TYPES } from '../models/prescription-type.model';
@@ -33,6 +34,7 @@ export class MedicineForm {
   private readonly categories = inject(MedicineCategoryService);
   private readonly companies = inject(MedicineCompanyService);
   private readonly medicines = inject(MedicineService);
+  private readonly toasts = inject(ToastService);
   private readonly imageInput = viewChild<ElementRef<HTMLInputElement>>('imageInput');
   private loadedFor: string | null = null;
 
@@ -48,7 +50,6 @@ export class MedicineForm {
   );
   protected readonly draft = signal<MedicineDraft>(blankMedicineDraft());
   protected readonly errors = signal<MedicineErrors>({});
-  protected readonly banner = signal<string | null>(null);
   /** Recreate the form so native selects pick up the loaded draft. */
   protected readonly formKey = signal<string | null>(null);
 
@@ -91,7 +92,6 @@ export class MedicineForm {
       }
       this.draft.set(medicine ? draftFromMedicine(medicine) : blankMedicineDraft());
       this.errors.set({});
-      this.banner.set(null);
       this.loadedFor = key;
       // A native select applies [value] when it is created, not when that value changes later.
       this.formKey.set(null);
@@ -106,7 +106,6 @@ export class MedicineForm {
   protected patch(key: keyof MedicineDraft, value: string): void {
     this.draft.update((current) => ({ ...current, [key]: value }) as MedicineDraft);
     this.errors.update((current) => ({ ...current, [key]: undefined }));
-    this.banner.set(null);
   }
 
   protected setImage(event: Event): void {
@@ -145,9 +144,9 @@ export class MedicineForm {
     const result = this.medicines.save(this.draft(), id);
     if (!result.ok) {
       this.errors.set(result.errors);
-      this.banner.set(
-        hasErrors(result.errors) ? 'Fix the highlighted fields before saving.' : null,
-      );
+      if (hasErrors(result.errors)) {
+        this.toasts.error('Fix the highlighted fields before saving.');
+      }
       return;
     }
     void this.router.navigate(['/medicines', result.medicine.id]);

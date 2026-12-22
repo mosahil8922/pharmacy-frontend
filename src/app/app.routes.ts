@@ -10,6 +10,7 @@ const featureLoaders: Record<string, () => Promise<Routes>> = {
   inventory: () => import('./features/inventory/inventory.routes').then((m) => m.inventoryRoutes),
   medicines: () => import('./features/medicines/medicines.routes').then((m) => m.medicinesRoutes),
   suppliers: () => import('./features/suppliers/suppliers.routes').then((m) => m.suppliersRoutes),
+  customers: () => import('./features/customers/customers.routes').then((m) => m.customersRoutes),
 };
 
 function placeholderLoader(): Promise<Routes> {

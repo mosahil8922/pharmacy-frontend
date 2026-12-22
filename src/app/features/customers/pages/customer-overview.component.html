@@ -1,0 +1,52 @@
+<div class="stat-grid">
+  @for (stat of stats(); track stat.id) {
+    <app-stat-card
+      [label]="stat.label"
+      [value]="stat.value"
+      [hint]="stat.hint"
+      [icon]="stat.icon"
+      [tone]="stat.tone"
+    />
+  }
+</div>
+
+<div class="panel-grid panel-grid--split">
+  <app-section-card title="Top customers" subtitle="Highest sample spend">
+    @if (customers.overview().topBySpend.length === 0) {
+      <p class="empty">No customer purchases are recorded yet.</p>
+    } @else {
+      <ul class="item-list">
+        @for (item of customers.overview().topBySpend; track item.id) {
+          <li>
+            <div>
+              <a class="text-action" [routerLink]="['/customers', item.id]">{{ item.name }}</a>
+              <span>{{ item.id }} · {{ item.address.city || 'No city' }}</span>
+            </div>
+            <span>{{ formatInr(item.totalSpent) }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </app-section-card>
+
+  <app-section-card title="Recently added customers" subtitle="Newest register records">
+    <p class="section-link">
+      <a class="text-action" routerLink="/customers/list">Open customer list</a>
+    </p>
+    @if (customers.overview().recentAdded.length === 0) {
+      <p class="empty">No customers in the register yet.</p>
+    } @else {
+      <ul class="item-list">
+        @for (item of customers.overview().recentAdded; track item.id) {
+          <li>
+            <div>
+              <a class="text-action" [routerLink]="['/customers', item.id]">{{ item.name }}</a>
+              <span>{{ item.id }} · {{ formatDate(item.registeredAt) }}</span>
+            </div>
+            <app-status-badge [label]="item.status" [tone]="item.tone" />
+          </li>
+        }
+      </ul>
+    }
+  </app-section-card>
+</div>

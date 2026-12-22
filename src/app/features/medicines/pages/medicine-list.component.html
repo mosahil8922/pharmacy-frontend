@@ -1,16 +1,3 @@
-@if (medicines.notice(); as note) {
-  <div class="banner" role="status">
-    <p>{{ note }}</p>
-    <button type="button" (click)="medicines.clearNotice()">Dismiss</button>
-  </div>
-}
-@if (actionError(); as note) {
-  <div class="banner banner--error" role="alert">
-    <p>{{ note }}</p>
-    <button type="button" (click)="actionError.set(null)">Dismiss</button>
-  </div>
-}
-
 <app-section-card title="Medicine catalogue" [subtitle]="pager().label">
   <a cardAction class="btn btn-primary" routerLink="/medicines/add">Add medicine</a>
   <div class="toolbar toolbar--filters">

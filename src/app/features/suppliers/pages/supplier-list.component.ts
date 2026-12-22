@@ -15,6 +15,7 @@ import {
   paginate,
 } from '../supplier.logic';
 import { SupplierService } from '../supplier.service';
+import { ToastService } from '../../../shared/services/toast.service';
 import { PAYMENT_STATUSES, PaymentStatus } from '../models/payment-status.model';
 import { SUPPLIER_STATUSES, SupplierStatus } from '../models/supplier-status.model';
 
@@ -45,6 +46,7 @@ const STATUS_RANK: Record<SupplierStatus, number> = { Active: 0, Inactive: 1 };
 })
 export class SupplierList {
   protected readonly suppliers = inject(SupplierService);
+  private readonly toasts = inject(ToastService);
   protected readonly formValue = formValue;
   protected readonly formatInr = formatInr;
   protected readonly statuses = SUPPLIER_STATUSES;
@@ -68,7 +70,6 @@ export class SupplierList {
   protected readonly sortDir = signal<'asc' | 'desc'>('asc');
   protected readonly page = signal(1);
   protected readonly pending = signal<SupplierView | null>(null);
-  protected readonly actionError = signal<string | null>(null);
   protected readonly menuId = signal<string | null>(null);
   protected readonly menuTop = signal(0);
   protected readonly menuLeft = signal(0);
@@ -181,7 +182,6 @@ export class SupplierList {
 
   protected askStatus(supplier: SupplierView): void {
     this.menuId.set(null);
-    this.actionError.set(null);
     this.pending.set(supplier);
   }
 
@@ -200,7 +200,7 @@ export class SupplierList {
     );
     this.pending.set(null);
     if (!result.ok) {
-      this.actionError.set(result.message);
+      this.toasts.error(result.message);
     }
   }
 }

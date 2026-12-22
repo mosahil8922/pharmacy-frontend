@@ -1,26 +1,32 @@
-@if (medicines.notice(); as note) {
-  <div class="banner" role="status">
-    <p>{{ note }}</p>
-    <button type="button" (click)="medicines.clearNotice()">Dismiss</button>
-  </div>
-}
-@if (actionError(); as note) {
-  <div class="banner banner--error" role="alert">
-    <p>{{ note }}</p>
-    <button type="button" (click)="actionError.set(null)">Dismiss</button>
-  </div>
-}
-
 @if (medicine(); as item) {
-  <div class="form-actions">
-    <a class="btn btn-secondary" routerLink="/medicines/list">Back to list</a>
-    <a class="btn btn-primary" [routerLink]="['/medicines', item.id, 'edit']">Edit</a>
-    <button type="button" class="btn btn-secondary" (click)="ask('status')">
-      {{ item.status === 'Active' ? 'Deactivate' : 'Activate' }}
-    </button>
-    @if (!item.hasHistory) {
-      <button type="button" class="btn btn-danger" (click)="ask('delete')">Delete</button>
-    }
+  <div class="detail-actions">
+    <a class="btn btn-secondary" routerLink="/medicines/list">
+      <svg lucideIcon="arrow-left" aria-hidden="true"></svg>
+      Back to list
+    </a>
+    <div class="detail-actions__main">
+      <a class="btn btn-primary" [routerLink]="['/medicines', item.id, 'edit']">
+        <svg lucideIcon="pencil" aria-hidden="true"></svg>
+        Edit
+      </a>
+      @if (item.status === 'Active') {
+        <button type="button" class="btn btn-secondary" (click)="ask('status')">
+          <svg lucideIcon="ban" aria-hidden="true"></svg>
+          Deactivate
+        </button>
+      } @else {
+        <button type="button" class="btn btn-secondary" (click)="ask('status')">
+          <svg lucideIcon="circle-check" aria-hidden="true"></svg>
+          Activate
+        </button>
+      }
+      @if (!item.hasHistory) {
+        <button type="button" class="btn btn-danger" (click)="ask('delete')">
+          <svg lucideIcon="trash" aria-hidden="true"></svg>
+          Delete
+        </button>
+      }
+    </div>
   </div>
 
   <app-section-card [title]="item.name" [subtitle]="item.genericName">

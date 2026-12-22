@@ -1,0 +1,14 @@
+<div class="toast-stack" aria-live="polite">
+  @for (toast of toasts.toasts(); track toast.id) {
+    <div
+      class="toast"
+      [class.toast--error]="toast.kind === 'error'"
+      [attr.role]="toast.kind === 'error' ? 'alert' : 'status'"
+    >
+      <p>{{ toast.message }}</p>
+      <button type="button" (click)="toasts.dismiss(toast.id)" aria-label="Dismiss notification">
+        <svg lucideIcon="x"></svg>
+      </button>
+    </div>
+  }
+</div>

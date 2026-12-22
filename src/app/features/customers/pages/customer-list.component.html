@@ -1,0 +1,131 @@
+<app-section-card title="Customer register" [subtitle]="pager().label">
+  <a cardAction class="btn btn-primary" routerLink="/customers/add">Add customer</a>
+  <div class="toolbar toolbar--filters">
+    <label class="field">
+      <span class="visually-hidden">Search by customer name, ID, phone, email, or city</span>
+      <svg lucideIcon="search"></svg>
+      <input
+        type="search"
+        placeholder="Search name, ID, phone, email, or city"
+        [value]="query()"
+        (input)="setQuery(formValue($event))"
+      />
+    </label>
+    <label class="field field--select">
+      <span class="visually-hidden">Filter by customer status</span>
+      <select [value]="status()" (change)="setStatus(formValue($event))">
+        <option value="all">All statuses</option>
+        @for (item of statuses; track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (pager().rows.length === 0) {
+    <p class="empty">No customers match these filters.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table data-table--catalog">
+        <thead>
+          <tr>
+            @for (column of columns; track column.key) {
+              <th
+                scope="col"
+                [class.num]="column.numeric"
+                [attr.aria-sort]="ariaSort(column.key)"
+              >
+                <button type="button" class="sort" (click)="sortBy(column.key)">
+                  {{ column.label }}
+                  @if (sortKey() === column.key) {
+                    <svg [lucideIcon]="sortDir() === 'asc' ? 'chevron-up' : 'chevron-down'"></svg>
+                  }
+                </button>
+              </th>
+            }
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of pager().rows; track item.id) {
+            <tr>
+              <th scope="row">{{ item.id }}</th>
+              <td>
+                <a class="text-action" [routerLink]="['/customers', item.id]">{{ item.name }}</a>
+              </td>
+              <td>{{ item.phone }}</td>
+              <td>{{ item.email || '—' }}</td>
+              <td>{{ item.gender || '—' }}</td>
+              <td>{{ item.address.city || '—' }}</td>
+              <td class="num">{{ formatCount(item.purchaseCount) }}</td>
+              <td>{{ item.lastPurchaseDate ? formatDate(item.lastPurchaseDate) : 'None' }}</td>
+              <td>
+                <app-status-badge [label]="item.status" [tone]="item.tone" />
+              </td>
+              <td class="actions-cell">
+                <button
+                  type="button"
+                  class="icon-button"
+                  [attr.aria-expanded]="menuId() === item.id"
+                  aria-haspopup="menu"
+                  [attr.aria-label]="'Actions for ' + item.name"
+                  (click)="toggleMenu(item.id, $event)"
+                >
+                  <svg lucideIcon="more-horizontal"></svg>
+                </button>
+                @if (menuId() === item.id) {
+                  <div
+                    class="row-menu"
+                    role="menu"
+                    [style.top.px]="menuTop()"
+                    [style.left.px]="menuLeft()"
+                    (click)="$event.stopPropagation()"
+                  >
+                    <a role="menuitem" [routerLink]="['/customers', item.id]">View</a>
+                    <a role="menuitem" [routerLink]="['/customers', item.id, 'edit']">Edit</a>
+                    <button type="button" role="menuitem" (click)="askStatus(item)">
+                      {{ item.status === 'Active' ? 'Deactivate' : 'Activate' }}
+                    </button>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="pager">
+    <span>{{ pager().label }}</span>
+    <div class="pager__actions">
+      <button type="button" (click)="previousPage()" [disabled]="pager().current <= 1">
+        <svg lucideIcon="chevron-left"></svg>
+        <span>Previous</span>
+      </button>
+      <button type="button" (click)="nextPage()" [disabled]="pager().current >= pager().pageCount">
+        <span>Next</span>
+        <svg lucideIcon="chevron-right"></svg>
+      </button>
+    </div>
+  </div>
+</app-section-card>
+
+<app-customer-dialog [open]="!!pending()" [title]="confirmTitle()" (closed)="closePending()">
+  @if (pending(); as choice) {
+    <p>
+      @if (choice.status === 'Active') {
+        Deactivate {{ choice.name }}? The record stays in the register and cannot be selected for new
+        sales.
+      } @else {
+        Activate {{ choice.name }}? The customer returns to the active register.
+      }
+    </p>
+    <div class="modal__actions">
+      <button type="button" class="btn btn-secondary" (click)="closePending()">Cancel</button>
+      <button type="button" class="btn btn-primary" (click)="confirmPending()">
+        {{ confirmTitle() }}
+      </button>
+    </div>
+  }
+</app-customer-dialog>

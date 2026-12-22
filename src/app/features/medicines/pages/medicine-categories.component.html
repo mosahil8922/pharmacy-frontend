@@ -1,10 +1,3 @@
-@if (feedback(); as note) {
-  <div class="banner" role="status">
-    <p>{{ note }}</p>
-    <button type="button" (click)="feedback.set(null)">Dismiss</button>
-  </div>
-}
-
 <app-section-card title="Categories" [subtitle]="pager().label">
   <button cardAction type="button" class="btn btn-primary" (click)="openCreate()">
     Add category
@@ -101,11 +94,6 @@
   [title]="editingId() === 'new' ? 'Add category' : 'Edit category'"
   (closed)="closeEditor()"
 >
-  @if (banner(); as note) {
-    <div class="banner banner--error" role="alert">
-      <p>{{ note }}</p>
-    </div>
-  }
   <form class="form-grid" (submit)="save($event)" novalidate>
     <label class="control" [class.is-invalid]="errors().name">
       <span>Category name</span>

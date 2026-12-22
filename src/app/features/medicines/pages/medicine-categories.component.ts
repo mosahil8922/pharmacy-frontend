@@ -18,6 +18,7 @@ import {
   statusTone,
 } from '../medicine.logic';
 import { MedicineService } from '../medicine.service';
+import { ToastService } from '../../../shared/services/toast.service';
 import { MedicineCategory } from '../models/medicine-category.model';
 import { RECORD_STATUSES, RecordStatus } from '../models/record-status.model';
 
@@ -30,6 +31,7 @@ import { RECORD_STATUSES, RecordStatus } from '../models/record-status.model';
 export class MedicineCategories {
   private readonly categories = inject(MedicineCategoryService);
   private readonly medicines = inject(MedicineService);
+  private readonly toasts = inject(ToastService);
 
   protected readonly formValue = formValue;
   protected readonly statuses = RECORD_STATUSES;
@@ -42,8 +44,6 @@ export class MedicineCategories {
   protected readonly editingId = signal<string | null>(null);
   protected readonly viewing = signal<MedicineCategory | null>(null);
   protected readonly confirming = signal<MedicineCategory | null>(null);
-  protected readonly feedback = signal<string | null>(null);
-  protected readonly banner = signal<string | null>(null);
   protected readonly menuId = signal<string | null>(null);
   protected readonly menuTop = signal(0);
   protected readonly menuLeft = signal(0);
@@ -141,14 +141,12 @@ export class MedicineCategories {
   protected openCreate(): void {
     this.draft.set(blankCategoryDraft());
     this.errors.set({});
-    this.banner.set(null);
     this.editingId.set('new');
   }
 
   protected openEdit(category: MedicineCategory): void {
     this.draft.set(draftFromCategory(category));
     this.errors.set({});
-    this.banner.set(null);
     this.editingId.set(category.id);
   }
 
@@ -159,7 +157,6 @@ export class MedicineCategories {
   protected patch(key: keyof CategoryDraft, value: string): void {
     this.draft.update((current) => ({ ...current, [key]: value }) as CategoryDraft);
     this.errors.update((current) => ({ ...current, [key]: undefined }));
-    this.banner.set(null);
   }
 
   protected save(event: Event): void {
@@ -171,13 +168,13 @@ export class MedicineCategories {
     );
     if (!result.ok) {
       this.errors.set(result.errors);
-      this.banner.set(
-        hasErrors(result.errors) ? 'Fix the highlighted fields before saving.' : null,
-      );
+      if (hasErrors(result.errors)) {
+        this.toasts.error('Fix the highlighted fields before saving.');
+      }
       return;
     }
     this.editingId.set(null);
-    this.feedback.set(`Saved ${result.category.name}.`);
+    this.toasts.success(`Saved ${result.category.name}.`);
   }
 
   protected confirmStatus(): void {
@@ -189,7 +186,7 @@ export class MedicineCategories {
     const saved = this.categories.setStatus(category.id, next);
     this.confirming.set(null);
     if (saved) {
-      this.feedback.set(`${next === 'Active' ? 'Activated' : 'Deactivated'} ${saved.name}.`);
+      this.toasts.success(`${next === 'Active' ? 'Activated' : 'Deactivated'} ${saved.name}.`);
     }
   }
 }

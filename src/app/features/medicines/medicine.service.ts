@@ -24,6 +24,7 @@ import {
 import { Medicine, MedicineInventorySnapshot, MedicineSaleRank } from './models/medicine.model';
 import { RecordStatus } from './models/record-status.model';
 import { StatusTone } from '../../shared/models/status-tone';
+import { ToastService } from '../../shared/services/toast.service';
 
 export interface MedicineOverview {
   total: number;
@@ -45,6 +46,7 @@ export type MedicineActionResult = { ok: true; name: string } | { ok: false; mes
 export class MedicineService {
   private readonly categories = inject(MedicineCategoryService);
   private readonly companies = inject(MedicineCompanyService);
+  private readonly toasts = inject(ToastService);
 
   // shortcut: in-memory signal, replace with HttpClient when the medicine API exists.
   private readonly rows = signal<Medicine[]>(structuredClone(medicines) as Medicine[]);
@@ -53,7 +55,6 @@ export class MedicineService {
   );
   private readonly sales = signal<readonly MedicineSaleRank[]>(medicineSaleRanks);
 
-  readonly notice = signal<string | null>(null);
   readonly records = this.rows.asReadonly();
 
   readonly views = computed(() =>
@@ -113,7 +114,7 @@ export class MedicineService {
         ? current.map((row) => (row.id === medicine.id ? medicine : row))
         : [medicine, ...current],
     );
-    this.notice.set(`Saved ${medicine.name}.`);
+    this.toasts.success(`Saved ${medicine.name}.`);
     return { ok: true, medicine };
   }
 
@@ -129,7 +130,7 @@ export class MedicineService {
       );
     }
     const verb = status === 'Active' ? 'Activated' : 'Deactivated';
-    this.notice.set(`${verb} ${existing.name}.`);
+    this.toasts.success(`${verb} ${existing.name}.`);
     return { ok: true, name: existing.name };
   }
 
@@ -145,12 +146,8 @@ export class MedicineService {
       };
     }
     this.rows.update((current) => current.filter((row) => row.id !== id));
-    this.notice.set(`Deleted ${existing.name}.`);
+    this.toasts.success(`Deleted ${existing.name}.`);
     return { ok: true, name: existing.name };
-  }
-
-  clearNotice(): void {
-    this.notice.set(null);
   }
 
   toneFor(status: RecordStatus): StatusTone {
