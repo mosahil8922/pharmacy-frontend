@@ -1,0 +1,203 @@
+@if (missing()) {
+  <app-section-card title="Customer not found" subtitle="It may have been removed">
+    <p class="empty">This customer is not in the register.</p>
+    <p class="section-link">
+      <a class="text-action" routerLink="/customers/list">Back to the list</a>
+    </p>
+  </app-section-card>
+} @else if (formKey()) {
+  <form class="form-stack" (submit)="save($event)" novalidate>
+    <app-section-card title="Basic information" subtitle="Name and phone are required">
+      <div class="form-grid">
+        <label class="control" [class.is-invalid]="errors().name">
+          <span>Customer name</span>
+          <input
+            [value]="draft().name"
+            (input)="patch('name', formValue($event))"
+            [attr.aria-invalid]="errors().name ? true : null"
+            autocomplete="name"
+          />
+          @if (errors().name) {
+            <p class="field-error">{{ errors().name }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().phone">
+          <span>Phone number</span>
+          <input
+            inputmode="numeric"
+            [value]="draft().phone"
+            (input)="patch('phone', formValue($event))"
+            [attr.aria-invalid]="errors().phone ? true : null"
+            autocomplete="tel"
+          />
+          @if (errors().phone) {
+            <p class="field-error">{{ errors().phone }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().alternatePhone">
+          <span>Alternate phone number</span>
+          <input
+            inputmode="numeric"
+            [value]="draft().alternatePhone"
+            (input)="patch('alternatePhone', formValue($event))"
+            [attr.aria-invalid]="errors().alternatePhone ? true : null"
+          />
+          @if (errors().alternatePhone) {
+            <p class="field-error">{{ errors().alternatePhone }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().email">
+          <span>Email</span>
+          <input
+            type="email"
+            [value]="draft().email"
+            (input)="patch('email', formValue($event))"
+            [attr.aria-invalid]="errors().email ? true : null"
+            autocomplete="email"
+          />
+          @if (errors().email) {
+            <p class="field-error">{{ errors().email }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().dateOfBirth">
+          <span>Date of birth (optional)</span>
+          <input
+            type="date"
+            [value]="draft().dateOfBirth"
+            (input)="patch('dateOfBirth', formValue($event))"
+            [attr.aria-invalid]="errors().dateOfBirth ? true : null"
+          />
+          @if (errors().dateOfBirth) {
+            <p class="field-error">{{ errors().dateOfBirth }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().gender">
+          <span>Gender (optional)</span>
+          <select
+            (change)="patch('gender', formValue($event))"
+            [attr.aria-invalid]="errors().gender ? true : null"
+          >
+            <option value="" [selected]="draft().gender === ''">Not specified</option>
+            @for (item of genders; track item) {
+              <option [value]="item" [selected]="draft().gender === item">{{ item }}</option>
+            }
+          </select>
+          @if (errors().gender) {
+            <p class="field-error">{{ errors().gender }}</p>
+          }
+        </label>
+      </div>
+    </app-section-card>
+
+    <app-section-card title="Address information">
+      <div class="form-grid">
+        <label class="control span-2" [class.is-invalid]="errors().address">
+          <span>Address</span>
+          <input
+            [value]="draft().address"
+            (input)="patch('address', formValue($event))"
+            autocomplete="street-address"
+          />
+          @if (errors().address) {
+            <p class="field-error">{{ errors().address }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().city">
+          <span>City</span>
+          <input
+            [value]="draft().city"
+            (input)="patch('city', formValue($event))"
+            autocomplete="address-level2"
+          />
+          @if (errors().city) {
+            <p class="field-error">{{ errors().city }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().state">
+          <span>State</span>
+          <select (change)="patch('state', formValue($event))">
+            <option value="" [selected]="draft().state === ''">Select a state</option>
+            @for (item of states; track item) {
+              <option [value]="item" [selected]="draft().state === item">{{ item }}</option>
+            }
+            @if (draft().state && !stateListed(draft().state)) {
+              <option [value]="draft().state" selected>{{ draft().state }}</option>
+            }
+          </select>
+          @if (errors().state) {
+            <p class="field-error">{{ errors().state }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().pinCode">
+          <span>PIN code</span>
+          <input
+            inputmode="numeric"
+            [value]="draft().pinCode"
+            (input)="patch('pinCode', formValue($event))"
+            [attr.aria-invalid]="errors().pinCode ? true : null"
+            autocomplete="postal-code"
+          />
+          @if (errors().pinCode) {
+            <p class="field-error">{{ errors().pinCode }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().country">
+          <span>Country</span>
+          <input
+            [value]="draft().country"
+            (input)="patch('country', formValue($event))"
+            autocomplete="country-name"
+          />
+          @if (errors().country) {
+            <p class="field-error">{{ errors().country }}</p>
+          }
+        </label>
+      </div>
+    </app-section-card>
+
+    <app-section-card title="Additional information">
+      <div class="form-grid">
+        <label class="control" [class.is-invalid]="errors().type">
+          <span>Customer type</span>
+          <select
+            (change)="patch('type', formValue($event))"
+            [attr.aria-invalid]="errors().type ? true : null"
+          >
+            @for (item of types; track item) {
+              <option [value]="item" [selected]="draft().type === item">{{ item }}</option>
+            }
+          </select>
+          @if (errors().type) {
+            <p class="field-error">{{ errors().type }}</p>
+          }
+        </label>
+        <label class="control" [class.is-invalid]="errors().status">
+          <span>Status</span>
+          <select
+            (change)="patch('status', formValue($event))"
+            [attr.aria-invalid]="errors().status ? true : null"
+          >
+            @for (item of statuses; track item) {
+              <option [value]="item" [selected]="draft().status === item">{{ item }}</option>
+            }
+          </select>
+          @if (errors().status) {
+            <p class="field-error">{{ errors().status }}</p>
+          }
+        </label>
+        <label class="control span-2" [class.is-invalid]="errors().notes">
+          <span>Notes</span>
+          <textarea [value]="draft().notes" (input)="patch('notes', formValue($event))"></textarea>
+          @if (errors().notes) {
+            <p class="field-error">{{ errors().notes }}</p>
+          }
+        </label>
+      </div>
+    </app-section-card>
+
+    <div class="form-actions">
+      <a class="btn btn-secondary" [routerLink]="cancelLink()">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save customer</button>
+    </div>
+  </form>
+}

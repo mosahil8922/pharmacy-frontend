@@ -1,16 +1,3 @@
-@if (suppliers.notice(); as note) {
-  <div class="banner" role="status">
-    <p>{{ note }}</p>
-    <button type="button" (click)="suppliers.clearNotice()">Dismiss</button>
-  </div>
-}
-@if (actionError(); as note) {
-  <div class="banner banner--error" role="alert">
-    <p>{{ note }}</p>
-    <button type="button" (click)="actionError.set(null)">Dismiss</button>
-  </div>
-}
-
 <app-section-card title="Supplier register" [subtitle]="pager().label">
   <a cardAction class="btn btn-primary" routerLink="/suppliers/add">Add supplier</a>
   <div class="toolbar toolbar--filters">

@@ -15,7 +15,10 @@
   <div class="app-main">
     <app-header />
     <main id="main" class="app-content">
+      <app-breadcrumb [items]="breadcrumbs.items()" />
       <router-outlet />
     </main>
   </div>
 </div>
+
+<app-toast />

@@ -1,14 +1,3 @@
-@if (feedback(); as note) {
-  <div
-    class="banner"
-    [class.banner--error]="note.kind === 'error'"
-    [attr.role]="note.kind === 'error' ? 'alert' : 'status'"
-  >
-    <p>{{ note.message }}</p>
-    <button type="button" (click)="dismissFeedback()">Dismiss</button>
-  </div>
-}
-
 <app-section-card title="New adjustment" subtitle="Damaged, expired, lost, and counted stock">
   <form class="form-grid" (submit)="requestSave($event)" novalidate>
     <label class="control" [class.is-invalid]="errors().medicineId">

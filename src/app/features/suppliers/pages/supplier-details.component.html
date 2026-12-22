@@ -1,23 +1,26 @@
-@if (suppliers.notice(); as note) {
-  <div class="banner" role="status">
-    <p>{{ note }}</p>
-    <button type="button" (click)="suppliers.clearNotice()">Dismiss</button>
-  </div>
-}
-@if (actionError(); as note) {
-  <div class="banner banner--error" role="alert">
-    <p>{{ note }}</p>
-    <button type="button" (click)="actionError.set(null)">Dismiss</button>
-  </div>
-}
-
 @if (supplier(); as item) {
-  <div class="form-actions">
-    <a class="btn btn-secondary" routerLink="/suppliers/list">Back to list</a>
-    <a class="btn btn-primary" [routerLink]="['/suppliers', item.id, 'edit']">Edit</a>
-    <button type="button" class="btn btn-secondary" (click)="askStatus()">
-      {{ item.status === 'Active' ? 'Deactivate' : 'Activate' }}
-    </button>
+  <div class="detail-actions">
+    <a class="btn btn-secondary" routerLink="/suppliers/list">
+      <svg lucideIcon="arrow-left" aria-hidden="true"></svg>
+      Back to list
+    </a>
+    <div class="detail-actions__main">
+      <a class="btn btn-primary" [routerLink]="['/suppliers', item.id, 'edit']">
+        <svg lucideIcon="pencil" aria-hidden="true"></svg>
+        Edit
+      </a>
+      @if (item.status === 'Active') {
+        <button type="button" class="btn btn-secondary" (click)="askStatus()">
+          <svg lucideIcon="ban" aria-hidden="true"></svg>
+          Deactivate
+        </button>
+      } @else {
+        <button type="button" class="btn btn-secondary" (click)="askStatus()">
+          <svg lucideIcon="circle-check" aria-hidden="true"></svg>
+          Activate
+        </button>
+      }
+    </div>
   </div>
 
   <app-section-card [title]="item.name" [subtitle]="item.code">

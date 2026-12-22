@@ -19,11 +19,7 @@ import {
   StockDirection,
 } from '../models/stock-adjustment.model';
 import { InventoryService } from '../inventory.service';
-
-interface Feedback {
-  kind: 'success' | 'error';
-  message: string;
-}
+import { ToastService } from '../../../shared/services/toast.service';
 
 @Component({
   selector: 'app-stock-adjustments',
@@ -33,6 +29,7 @@ interface Feedback {
 })
 export class StockAdjustments {
   protected readonly inventory = inject(InventoryService);
+  private readonly toasts = inject(ToastService);
   protected readonly reasons = ADJUSTMENT_REASONS;
   protected readonly formValue = formValue;
   protected readonly formatCount = formatCount;
@@ -46,7 +43,6 @@ export class StockAdjustments {
   protected readonly notes = signal('');
   protected readonly submitted = signal(false);
   protected readonly confirmOpen = signal(false);
-  protected readonly feedback = signal<Feedback | null>(null);
 
   protected readonly medicineOptions = computed(() =>
     [...this.inventory.medicineViews()].sort((a, b) => a.name.localeCompare(b.name, 'en')),
@@ -158,10 +154,9 @@ export class StockAdjustments {
     event.preventDefault();
     this.submitted.set(true);
     if (hasErrors(this.errors())) {
-      this.feedback.set({ kind: 'error', message: 'Fix the highlighted fields before saving.' });
+      this.toasts.error('Fix the highlighted fields before saving.');
       return;
     }
-    this.feedback.set(null);
     this.confirmOpen.set(true);
   }
 
@@ -173,7 +168,7 @@ export class StockAdjustments {
     const result = this.inventory.adjust(this.draft());
     this.confirmOpen.set(false);
     if (!result.ok) {
-      this.feedback.set({ kind: 'error', message: result.message });
+      this.toasts.error(result.message);
       return;
     }
     this.medicineId.set('');
@@ -183,14 +178,9 @@ export class StockAdjustments {
     this.reason.set('');
     this.notes.set('');
     this.submitted.set(false);
-    this.feedback.set({
-      kind: 'success',
-      message: `Saved ${result.referenceNumber}. ${result.medicineName} batch ${result.batchNumber} now has ${formatCount(result.currentStock)} ${result.unit}.`,
-    });
-  }
-
-  protected dismissFeedback(): void {
-    this.feedback.set(null);
+    this.toasts.success(
+      `Saved ${result.referenceNumber}. ${result.medicineName} batch ${result.batchNumber} now has ${formatCount(result.currentStock)} ${result.unit}.`,
+    );
   }
 
   protected signedQuantity(direction: StockDirection, quantity: number, unit: string): string {

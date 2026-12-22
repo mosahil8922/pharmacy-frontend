@@ -1,0 +1,16 @@
+@if (items().length > 0) {
+  <nav aria-label="Breadcrumb">
+    <ol>
+      @for (item of items(); track item.url; let last = $last) {
+        <li>
+          @if (last) {
+            <span aria-current="page">{{ item.label }}</span>
+          } @else {
+            <a [routerLink]="item.url">{{ item.label }}</a>
+            <svg lucideIcon="chevron-right" aria-hidden="true"></svg>
+          }
+        </li>
+      }
+    </ol>
+  </nav>
+}

@@ -10,6 +10,7 @@ import { MedicineCategoryService } from '../medicine-category.service';
 import { MedicineCompanyService } from '../medicine-company.service';
 import { MEDICINE_PAGE_SIZE, MedicineView, formValue, paginate } from '../medicine.logic';
 import { MedicineService } from '../medicine.service';
+import { ToastService } from '../../../shared/services/toast.service';
 import { RECORD_STATUSES, RecordStatus } from '../models/record-status.model';
 
 type SortKey =
@@ -42,6 +43,7 @@ export class MedicineList {
   private readonly categories = inject(MedicineCategoryService);
   private readonly companies = inject(MedicineCompanyService);
   protected readonly medicines = inject(MedicineService);
+  private readonly toasts = inject(ToastService);
   protected readonly formValue = formValue;
   protected readonly statuses = RECORD_STATUSES;
   protected readonly columns: readonly SortColumn[] = [
@@ -69,7 +71,6 @@ export class MedicineList {
     medicine: MedicineView;
     action: 'delete' | 'status';
   } | null>(null);
-  protected readonly actionError = signal<string | null>(null);
   protected readonly menuId = signal<string | null>(null);
   protected readonly menuTop = signal(0);
   protected readonly menuLeft = signal(0);
@@ -192,13 +193,11 @@ export class MedicineList {
 
   protected askStatus(medicine: MedicineView): void {
     this.menuId.set(null);
-    this.actionError.set(null);
     this.pending.set({ medicine, action: 'status' });
   }
 
   protected askDelete(medicine: MedicineView): void {
     this.menuId.set(null);
-    this.actionError.set(null);
     this.pending.set({ medicine, action: 'delete' });
   }
 
@@ -220,7 +219,7 @@ export class MedicineList {
           );
     this.pending.set(null);
     if (!result.ok) {
-      this.actionError.set(result.message);
+      this.toasts.error(result.message);
     }
   }
 }

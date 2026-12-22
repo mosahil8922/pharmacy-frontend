@@ -18,6 +18,7 @@ import {
   statusTone,
 } from '../medicine.logic';
 import { MedicineService } from '../medicine.service';
+import { ToastService } from '../../../shared/services/toast.service';
 import { MedicineCompany } from '../models/medicine-company.model';
 import { RECORD_STATUSES, RecordStatus } from '../models/record-status.model';
 
@@ -30,6 +31,7 @@ import { RECORD_STATUSES, RecordStatus } from '../models/record-status.model';
 export class MedicineCompanies {
   private readonly companies = inject(MedicineCompanyService);
   private readonly medicines = inject(MedicineService);
+  private readonly toasts = inject(ToastService);
 
   protected readonly formValue = formValue;
   protected readonly statuses = RECORD_STATUSES;
@@ -42,8 +44,6 @@ export class MedicineCompanies {
   protected readonly editingId = signal<string | null>(null);
   protected readonly viewing = signal<MedicineCompany | null>(null);
   protected readonly confirming = signal<MedicineCompany | null>(null);
-  protected readonly feedback = signal<string | null>(null);
-  protected readonly banner = signal<string | null>(null);
   protected readonly menuId = signal<string | null>(null);
   protected readonly menuTop = signal(0);
   protected readonly menuLeft = signal(0);
@@ -141,14 +141,12 @@ export class MedicineCompanies {
   protected openCreate(): void {
     this.draft.set(blankCompanyDraft());
     this.errors.set({});
-    this.banner.set(null);
     this.editingId.set('new');
   }
 
   protected openEdit(company: MedicineCompany): void {
     this.draft.set(draftFromCompany(company));
     this.errors.set({});
-    this.banner.set(null);
     this.editingId.set(company.id);
   }
 
@@ -159,7 +157,6 @@ export class MedicineCompanies {
   protected patch(key: keyof CompanyDraft, value: string): void {
     this.draft.update((current) => ({ ...current, [key]: value }) as CompanyDraft);
     this.errors.update((current) => ({ ...current, [key]: undefined }));
-    this.banner.set(null);
   }
 
   protected save(event: Event): void {
@@ -171,13 +168,13 @@ export class MedicineCompanies {
     );
     if (!result.ok) {
       this.errors.set(result.errors);
-      this.banner.set(
-        hasErrors(result.errors) ? 'Fix the highlighted fields before saving.' : null,
-      );
+      if (hasErrors(result.errors)) {
+        this.toasts.error('Fix the highlighted fields before saving.');
+      }
       return;
     }
     this.editingId.set(null);
-    this.feedback.set(`Saved ${result.company.name}.`);
+    this.toasts.success(`Saved ${result.company.name}.`);
   }
 
   protected confirmStatus(): void {
@@ -189,7 +186,7 @@ export class MedicineCompanies {
     const saved = this.companies.setStatus(company.id, next);
     this.confirming.set(null);
     if (saved) {
-      this.feedback.set(`${next === 'Active' ? 'Activated' : 'Deactivated'} ${saved.name}.`);
+      this.toasts.success(`${next === 'Active' ? 'Activated' : 'Deactivated'} ${saved.name}.`);
     }
   }
 }

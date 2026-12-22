@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { LucideDynamicIcon } from '@lucide/angular';
 import { map } from 'rxjs';
 
 import { SectionCard } from '../../../shared/components/section-card/section-card.component';
@@ -17,16 +18,18 @@ import {
   paymentTone,
 } from '../supplier.logic';
 import { SupplierService } from '../supplier.service';
+import { ToastService } from '../../../shared/services/toast.service';
 
 @Component({
   selector: 'app-supplier-details',
-  imports: [RouterLink, SectionCard, StatusBadge, SupplierDialog],
+  imports: [RouterLink, LucideDynamicIcon, SectionCard, StatusBadge, SupplierDialog],
   templateUrl: './supplier-details.component.html',
   host: { class: 'suppliers-page' },
 })
 export class SupplierDetails {
   private readonly route = inject(ActivatedRoute);
   protected readonly suppliers = inject(SupplierService);
+  private readonly toasts = inject(ToastService);
   private readonly purchases = inject(SupplierPurchaseService);
   private readonly payments = inject(SupplierPaymentService);
   protected readonly formatCount = formatCount;
@@ -41,7 +44,6 @@ export class SupplierDetails {
     { initialValue: this.route.snapshot.paramMap.get('id') },
   );
   protected readonly pending = signal(false);
-  protected readonly actionError = signal<string | null>(null);
 
   protected readonly supplier = computed(() => {
     const id = this.supplierId();
@@ -72,7 +74,6 @@ export class SupplierDetails {
   });
 
   protected askStatus(): void {
-    this.actionError.set(null);
     this.pending.set(true);
   }
 
@@ -91,7 +92,7 @@ export class SupplierDetails {
     );
     this.pending.set(false);
     if (!result.ok) {
-      this.actionError.set(result.message);
+      this.toasts.error(result.message);
     }
   }
 }

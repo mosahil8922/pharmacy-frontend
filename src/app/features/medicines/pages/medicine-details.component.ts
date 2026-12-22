@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { LucideDynamicIcon } from '@lucide/angular';
 import { map } from 'rxjs';
 
 import { SectionCard } from '../../../shared/components/section-card/section-card.component';
@@ -8,10 +9,11 @@ import { StatusBadge } from '../../../shared/components/status-badge/status-badg
 import { MedicineDialog } from '../medicine-dialog.component';
 import { formatCount, formatDisplayDate } from '../medicine.logic';
 import { MedicineService } from '../medicine.service';
+import { ToastService } from '../../../shared/services/toast.service';
 
 @Component({
   selector: 'app-medicine-details',
-  imports: [RouterLink, SectionCard, StatusBadge, MedicineDialog],
+  imports: [RouterLink, LucideDynamicIcon, SectionCard, StatusBadge, MedicineDialog],
   templateUrl: './medicine-details.component.html',
   host: { class: 'medicines-page' },
 })
@@ -19,6 +21,7 @@ export class MedicineDetails {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   protected readonly medicines = inject(MedicineService);
+  private readonly toasts = inject(ToastService);
   protected readonly formatCount = formatCount;
   protected readonly formatDate = formatDisplayDate;
 
@@ -27,7 +30,6 @@ export class MedicineDetails {
     { initialValue: this.route.snapshot.paramMap.get('id') },
   );
   protected readonly pending = signal<'delete' | 'status' | null>(null);
-  protected readonly actionError = signal<string | null>(null);
 
   protected readonly medicine = computed(() => {
     const id = this.medicineId();
@@ -46,7 +48,6 @@ export class MedicineDetails {
   });
 
   protected ask(action: 'delete' | 'status'): void {
-    this.actionError.set(null);
     this.pending.set(action);
   }
 
@@ -64,7 +65,7 @@ export class MedicineDetails {
       const result = this.medicines.remove(medicine.id);
       this.pending.set(null);
       if (!result.ok) {
-        this.actionError.set(result.message);
+        this.toasts.error(result.message);
         return;
       }
       void this.router.navigate(['/medicines/list']);
@@ -76,7 +77,7 @@ export class MedicineDetails {
     );
     this.pending.set(null);
     if (!result.ok) {
-      this.actionError.set(result.message);
+      this.toasts.error(result.message);
     }
   }
 }

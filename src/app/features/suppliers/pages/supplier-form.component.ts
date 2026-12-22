@@ -15,6 +15,7 @@ import {
   hasErrors,
 } from '../supplier.logic';
 import { SupplierService } from '../supplier.service';
+import { ToastService } from '../../../shared/services/toast.service';
 import { SUPPLIER_STATUSES } from '../models/supplier-status.model';
 import { SUPPLIER_TYPES } from '../models/supplier-type.model';
 
@@ -28,6 +29,7 @@ export class SupplierForm {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly suppliers = inject(SupplierService);
+  private readonly toasts = inject(ToastService);
   private loadedFor: string | null = null;
 
   protected readonly formValue = formValue;
@@ -41,7 +43,6 @@ export class SupplierForm {
   );
   protected readonly draft = signal<SupplierDraft>(blankSupplierDraft());
   protected readonly errors = signal<SupplierErrors>({});
-  protected readonly banner = signal<string | null>(null);
   /** Recreate the form so native selects pick up the loaded draft. */
   protected readonly formKey = signal<string | null>(null);
 
@@ -70,7 +71,6 @@ export class SupplierForm {
       }
       this.draft.set(supplier ? draftFromSupplier(supplier) : blankSupplierDraft());
       this.errors.set({});
-      this.banner.set(null);
       this.loadedFor = key;
       // A native select applies [value] when it is created, not when that value changes later.
       this.formKey.set(null);
@@ -85,7 +85,6 @@ export class SupplierForm {
   protected patch(key: keyof SupplierDraft, value: string): void {
     this.draft.update((current) => ({ ...current, [key]: value }) as SupplierDraft);
     this.errors.update((current) => ({ ...current, [key]: undefined }));
-    this.banner.set(null);
   }
 
   protected stateListed(state: string): boolean {
@@ -98,7 +97,9 @@ export class SupplierForm {
     const result = this.suppliers.save(this.draft(), id);
     if (!result.ok) {
       this.errors.set(result.errors);
-      this.banner.set(hasErrors(result.errors) ? 'Fix the highlighted fields before saving.' : null);
+      if (hasErrors(result.errors)) {
+        this.toasts.error('Fix the highlighted fields before saving.');
+      }
       return;
     }
     void this.router.navigate(['/suppliers', result.supplier.id]);

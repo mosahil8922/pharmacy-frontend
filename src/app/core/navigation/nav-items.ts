@@ -50,7 +50,11 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: 'Customers',
     path: 'customers',
     icon: 'users',
-    summary: 'Patient and clinic accounts will be kept here.',
+    summary: 'Patient, walk-in, and clinic accounts.',
+    children: [
+      { label: 'Customer Overview', path: '' },
+      { label: 'Customer List', path: 'list' },
+    ],
   },
   {
     label: 'Suppliers',
